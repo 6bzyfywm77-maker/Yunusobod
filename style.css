@@ -89,3 +89,6 @@ body:has(#start) :is(#map,#gear,#fs,#hud,.pad,#steer,#city){visibility:hidden!im
 #acts .pad.s{position:static;width:auto;height:34px}
 body:has(#start) #acts{visibility:hidden!important}
 #steer,#acts,body>.pad,body>.box[style*="bottom: 24px"]{translate:0 calc(-1 * var(--vb,0px))}
+canvas:not(#map){width:100vw!important;height:calc(100% - var(--vb,0px))!important;max-height:100dvh}
+body>.box[style*="bottom: 24px"]{top:12px!important;bottom:auto!important;translate:none!important}
+@media (orientation:portrait){body>.box[style*="bottom: 24px"]{top:190px!important}}
