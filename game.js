@@ -3,7 +3,9 @@ function viewH(){const v=window.visualViewport;return v&&v.scale<1.01?Math.round
 {const fit=()=>document.documentElement.style.setProperty('--vb',Math.max(0,window.innerHeight-viewH())+'px');
  const again=()=>{for(const t of[100,500,1200])setTimeout(()=>dispatchEvent(new Event('resize')),t)};
  addEventListener('resize',fit);addEventListener('orientationchange',again);addEventListener('pageshow',again);
- if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();again()}
+ if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();again();
+ // ba'zi ichki brauzerlar ekran burilganini kech bildiradi: o'lchamni muntazam tekshiramiz
+ let last_='';setInterval(()=>{const k=window.innerWidth+'x'+viewH();if(k!==last_){last_=k;window.scrollTo(0,0);dispatchEvent(new Event('resize'))}},400)}
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('start').textContent='3D kutubxona yuklanmadi. Internetni tekshirib, sahifani yangilang.';throw 0}
 const [names,roads]=GAME_DATA.map;
@@ -435,12 +437,7 @@ if('ontouchstart' in window){const B_='calc(22px + env(safe-area-inset-bottom))'
  sp_.onpointermove=e=>{if(e.pointerId===sid)set_(e.clientX-sx)};
  sp_.onpointerup=sp_.onpointercancel=sp_.onlostpointercapture=e=>{if(e.pointerId!==sid)return;sid=null;keys.ax=0;kn.style.transform='none'};
  sp_.oncontextmenu=e=>e.preventDefault();addEventListener('blur',()=>{sid=null;kn.style.transform='none'});
- hold('KeyW','▲','right:14px;bottom:'+up);hold('KeyS','▼','right:14px;bottom:'+B_);
- {const box_=document.createElement('div');box_.id='acts';document.body.append(box_);
- const btn=(label,down,up)=>{const b=document.createElement('button');b.className='pad s';b.textContent=label;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down()};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>up&&up();b.oncontextmenu=e=>e.preventDefault();box_.append(b)};
- const held=(l,c)=>btn(l,()=>keys[c]=true,()=>keys[c]=false),tap=(l,c)=>btn(l,()=>{dispatchEvent(new KeyboardEvent('keydown',{code:c}));dispatchEvent(new KeyboardEvent('keyup',{code:c}))});
- held('Nitro','ShiftLeft');held('Tormoz','Space');tap('Tushish / minish','KeyF');tap('Faralar','KeyE');tap('Qaytarish','KeyR');tap('Yo‘lni bekor','KeyX');}
-}
+ hold('KeyW','▲','right:14px;bottom:'+up);hold('KeyS','▼','right:14px;bottom:'+B_);}
 let steer=0,camA=null;const car_={gear:1,rpm:900,shift:0,delta:0,lat:0,shake:0};
 function step(d){
  if(inside){walkIn(d);return}
