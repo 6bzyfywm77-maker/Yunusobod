@@ -84,3 +84,8 @@ body:has(#start) :is(#map,#gear,#fs,#hud,.pad,#steer,#city){visibility:hidden!im
 .pad,#steer{background:#0b142480;border:1px solid #ffffff38;backdrop-filter:blur(10px);box-shadow:0 8px 24px #0005}
 .pad:active{background:#35d0d066}
 #steer div{background:linear-gradient(145deg,#ffffff4d,#ffffff1a);border:1px solid #ffffffb3;box-shadow:0 4px 14px #0006}
+#gear{top:calc(104px + env(safe-area-inset-top))}
+#acts{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(110px + env(safe-area-inset-bottom));width:210px;display:flex;flex-wrap:wrap;gap:6px;z-index:4}
+#acts .pad.s{position:static;width:auto;height:34px}
+body:has(#start) #acts{visibility:hidden!important}
+#steer,#acts,body>.pad,body>.box[style*="bottom: 24px"]{translate:0 calc(-1 * var(--vb,0px))}
