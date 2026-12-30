@@ -215,7 +215,7 @@ const chunks=[];
 for(const [k,c] of lots){const g=new THREE.Group(),[cx,cz]=k.split(',').map(Number);
  for(const [type,list] of c){const m=new THREE.InstancedMesh(type.geo,type.mat,list.length);list.forEach((q,i)=>{dummy.position.set(q[0],type===crown?4.4:type.h/2,q[1]);dummy.rotation.y=q[2];dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)});m.frustumCulled=false;m.castShadow=type!==lamp;g.add(m)}
  S.add(g);chunks.push([g,cx*200+100,cz*200+100])}
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;sun.intensity=1.9;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,far:300});S.add(sun.target);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;sun.intensity=1.9;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,far:300});S.add(sun.target);
 S.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.55});
 const cl=document.createElement('canvas');cl.width=1024;cl.height=512;{const g=cl.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3a6fb5');gr.addColorStop(1,'#cfe4f2');g.fillStyle=gr;g.fillRect(0,0,1024,512);for(let i=0;i<45;i++){const cx=Math.random()*1024,cy=90+Math.random()*130;for(let j=0;j<18;j++){const px=cx+(Math.random()-.5)*110,py=cy+(Math.random()-.5)*26,r=10+Math.random()*24,q=g.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,'rgba(255,255,255,.55)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(px-r,py-r,r*2,r*2)}}}
 const dome=new THREE.Mesh(new THREE.SphereGeometry(800,32,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cl),side:THREE.BackSide,fog:false,depthWrite:false}));dome.renderOrder=-2;S.add(dome);
@@ -561,7 +561,7 @@ let hudText='';
 const cfg={res:0,cam:1,sens:1,ps:1,hd:1,snd:1,map:1,pn:1,nm:1,rg:1,ao:1,sky:1,sh:1,pr:1,pt:1,sss:1,vl:1,mb:1,cg:1};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('yd-set')||'{}'))}catch(e){}
 const phone=matchMedia('(pointer:coarse)').matches;if(cfg.v!==2){cfg.v=2;cfg.sens=1;cfg.q=phone?0:1}
-cfg.sens=1.3;cfg.q=0;cfg.cam=1;cfg.hd=0; // tez ishlash uchun yengil grafik sozlamalari
+cfg.sens=1.3;cfg.q=1;cfg.cam=1;cfg.hd=1; // yuqori grafika, adaptiv FPS nazorati
 function quality(){Object.assign(cfg,{ps:1,pn:1,nm:1,rg:1,ao:1,sky:1,pt:1,sss:1,cg:1},{hd:cfg.q?1:0,sh:phone?0:1,pr:0,vl:0,mb:0})}
 quality();
 
@@ -588,7 +588,7 @@ function fxFrame(){
  R.setRenderTarget(refRT);R.render(S,refCam);R.setRenderTarget(null);for(const o of hidden)o.visible=true;
  mirror.position.x=C.position.x+(me.position.x-C.position.x);mirror.position.z=me.position.z;mirror.visible=true}
 function apply(){applyFx();document.documentElement.style.setProperty('--ps',cfg.ps);
- R.setPixelRatio(Math.min(devicePixelRatio,[phone?1.25:1,1.75,2.25][cfg.hd]));R.setSize(innerWidth,viewH());
+ R.setPixelRatio(Math.min(devicePixelRatio,[phone?1:1.25,phone?1.15:1.5,phone?1.25:1.75][cfg.hd]));R.setSize(innerWidth,viewH());
  $('map').style.setProperty('display',cfg.map?'block':'none','important');
  if(typeof ac!=='undefined'&&ac)cfg.snd?ac.resume():ac.suspend();
  try{localStorage.setItem('yd-set',JSON.stringify(cfg))}catch(e){}}
