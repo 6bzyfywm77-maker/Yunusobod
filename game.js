@@ -147,7 +147,7 @@ function put(type,px,pz,ry){
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 for(const [w,n,p] of roads)for(let i=0;i+3<p.length;i+=2){
  const dx=p[i+2]-p[i],dz=p[i+3]-p[i+1],l=Math.hypot(dx,dz);if(!l)continue;const ux=dx/l,uz=dz/l,ry=Math.atan2(-uz,ux);
- for(let t=8;t<l;t+=16)for(const side of[1,-1]){
+ for(let t=7;t<l;t+=13)for(const side of[1,-1]){
   const px=p[i]+ux*t,pz=p[i+1]+uz*t;
   if(w>=8&&rnd()<.7){const o=side*(w/2+3.5),tx=px+uz*o,tz=pz-ux*o;if(near(tx,tz)[0]>1.5){put(trunk,tx,tz,0);put(crown,tx,tz,rnd()*6)}}
   if(w>=10&&rnd()<.45){const o=side*(w/2+1.6),lx=px+uz*o+ux*8,lz=pz-ux*o+uz*8;if(near(lx,lz)[0]>.5){put(pole,lx,lz,0);put(lamp,lx,lz,ry+Math.PI/2)}}
@@ -161,7 +161,7 @@ for(const [w,n,p] of roads)for(let i=0;i+3<p.length;i+=2){
 {const P=new Map(),key=(a,b)=>Math.floor(a/40)+','+Math.floor(b/40),add=(a,b,r)=>{const k=key(a,b);P.has(k)?P.get(k).push([a,b,r]):P.set(k,[[a,b,r]])},free=(a,b,r)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of P.get(key(a+i*40,b+j*40))||[])if(Math.hypot(a-q[0],b-q[1])<r+q[2])return false;return true};
 for(const c of lots.values())for(const [ty,l] of c)if(Array.isArray(ty.mat))for(const q of l)add(q[0],q[1],ty.r*.8);
 for(const [w,n,p] of roads)if(w>=5)for(let i=0;i+3<p.length;i+=2){const dx=p[i+2]-p[i],dz=p[i+3]-p[i+1],l=Math.hypot(dx,dz);if(!l)continue;const ux=dx/l,uz=dz/l,ry=Math.atan2(-uz,ux);
- for(let t=6;t<l;t+=14)for(const s of[1,-1])for(const d of[11,30]){const o=s*(w/2+d),a=p[i]+ux*t+uz*o,b=p[i+1]+uz*t-ux*o,ty=types[d>11&&rnd()<.4?1:0];if(free(a,b,ty.r*.8)&&near(a,b)[0]>ty.r+1){add(a,b,ty.r*.8);put(ty,a,b,ry)}}}}
+ for(let t=5;t<l;t+=12)for(const s of[1,-1])for(const d of[11,30]){const o=s*(w/2+d),a=p[i]+ux*t+uz*o,b=p[i+1]+uz*t-ux*o,ty=types[d>11&&rnd()<.4?1:0];if(free(a,b,ty.r*.8)&&near(a,b)[0]>ty.r+1){add(a,b,ty.r*.8);put(ty,a,b,ry)}}}}
 const SCH=(()=>{
  const cx=-1313,cz=1704;let rx,rz,rd=1e18;
  for(const [w,n,p] of roads)if(w>=10)for(let i=0;i+3<p.length;i+=2){const dx=p[i+2]-p[i],dz=p[i+3]-p[i+1],t=Math.max(0,Math.min(1,((cx-p[i])*dx+(cz-p[i+1])*dz)/(dx*dx+dz*dz||1))),X=p[i]+dx*t,Z=p[i+1]+dz*t,d=Math.hypot(X-cx,Z-cz);if(d<rd){rd=d;rx=X;rz=Z}}
