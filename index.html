@@ -16,11 +16,37 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 <script>
 const shell=document.querySelector('.shell'),home=document.getElementById('home'),loading=document.getElementById('loading');let frame;
 function launch(action){
- if(frame)return;loading.hidden=false;frame=document.createElement('iframe');frame.title='Yunusobod Drive';frame.allow='microphone; autoplay; fullscreen';frame.style.visibility='hidden';
- frame.onload=()=>{if(frame.dataset.ready){location.reload();return}frame.dataset.ready='1';
- try{const b=frame.contentDocument.getElementById(action);if(!b)throw Error();b.click();frame.style.visibility='visible';home.hidden=true;loading.hidden=true}
- catch(_){loading.textContent='O‘yin ochilmadi. Sahifani yangilang.'}};
- frame.src='game.html?v=31';shell.append(frame);
+ if(frame)return;
+ loading.hidden=false;
+ frame=document.createElement('iframe');
+ frame.title='Yunusobod Drive';
+ frame.allow='microphone; autoplay; fullscreen';
+ frame.style.visibility='hidden';
+ let handled=false;
+ frame.onload=()=>{
+  if(handled)return;
+  handled=true;
+  frame.style.visibility='visible';
+  home.hidden=true;
+  loading.hidden=true;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   try{
+    const b=frame.contentDocument&&frame.contentDocument.getElementById(action);
+    if(!b)throw Error('Game menu button missing');
+    b.click();
+   }catch(_){
+    frame.remove();frame=null;home.hidden=false;
+    loading.hidden=true;
+    alert('O‘yin yuklanmadi. Internetni tekshirib, qayta urinib ko‘ring.');
+   }
+  }));
+ };
+ frame.onerror=()=>{
+  frame?.remove();frame=null;home.hidden=false;loading.hidden=true;
+  alert('O‘yin fayli yuklanmadi. Qayta urinib ko‘ring.');
+ };
+ frame.src='game.html?v=33';
+ shell.append(frame);
 }
 document.getElementById('off').onclick=()=>launch('mOff');document.getElementById('on').onclick=()=>launch('mOn');document.getElementById('settings').onclick=()=>launch('mSet');
 </script></body></html>
