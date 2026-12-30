@@ -223,3 +223,18 @@ body:has(#start) :is(.ic,#chat,#log){display:none!important}
  .garage-options button:before{left:10px;font-size:21px}
  .garage-panel h2{font-size:22px}
 }
+
+/* Reference-inspired responsive showroom */
+#garage{background:linear-gradient(180deg,#07111feF,#07111ddd),url('menu.jpg') center/cover}
+#garage .garage-panel{width:100%;height:100%;max-height:none;padding:clamp(14px,3.5vw,56px);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(10px,2vw,24px);background:linear-gradient(135deg,#07111d88,#081523cc);border:0;border-radius:0}
+#garage .garage-panel header{grid-column:1/-1;align-items:flex-start}
+#garage .garage-panel h2{font-size:clamp(28px,5vw,64px);font-style:italic;font-weight:900;text-shadow:0 4px 18px #0009}
+#garage .garage-view{grid-column:1/-1;grid-row:2;height:100%;min-height:0;border:0;background:radial-gradient(ellipse at 50% 82%,#516b83aa,#18283e44 58%,#07111d00)}
+#garage .garage-options{grid-column:1;grid-row:3;display:grid;grid-template-columns:repeat(3,minmax(110px,1fr));gap:clamp(6px,1.4vw,16px)}
+#garage .garage-options button{min-height:clamp(58px,9vh,100px);padding:10px;border-radius:18px;text-align:center;font-size:clamp(13px,1.5vw,22px);background:#07111dcc;border:1px solid #ffffff42}
+#garage .garage-options button:before{position:static;display:block;translate:none;font-size:clamp(20px,3vw,34px);margin-bottom:3px}
+#garage .garage-options button.selected{background:linear-gradient(120deg,#0759b9ef,#061c3b);border:2px solid #38a0ff;box-shadow:0 0 22px #1685ff99}
+#garage .garage-status{grid-column:2;grid-row:3;align-self:center;font-size:11px}
+#garage .garage-confirm{grid-column:2;grid-row:3;align-self:center;min-width:clamp(150px,20vw,300px);min-height:clamp(58px,9vh,100px);border-radius:22px;background:linear-gradient(110deg,#087cff,#0645bc);border:2px solid #42aaff;box-shadow:0 0 25px #087cff66;font-size:clamp(14px,1.5vw,22px)}
+#garage .garage-credits{display:none}
+@media(max-width:700px){#garage .garage-panel{padding:12px;gap:8px}#garage .garage-options{gap:5px}#garage .garage-options button{min-width:0;min-height:52px;padding:6px 2px;font-size:11px;border-radius:12px}#garage .garage-options button:before{font-size:19px}#garage .garage-confirm{min-width:100px;min-height:52px;padding:6px;font-size:11px;border-radius:13px}}
