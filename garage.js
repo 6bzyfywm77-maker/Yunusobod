@@ -66,7 +66,7 @@ function select(i){
 let saved=0;try{saved=Number(localStorage.getItem('yd-car-v3')||0)}catch(_){}
 if(Number.isInteger(saved)&&saved>0&&saved<names.length)load(saved).then(()=>{if(chosen===0&&!pending)select(saved)}).catch(()=>{});
 const overlay=document.createElement('div');overlay.id='garage';overlay.hidden=true;
-overlay.innerHTML='<section class="garage-panel" role="dialog" aria-modal="true" aria-label="Mashina tanlash"><header><div><small>YUNUSOBOD DRIVE</small><h2>Mashina tanlash</h2></div><button type="button" class="garage-close" aria-label="Yopish">×</button></header><div class="garage-view"><canvas aria-label="Mashinaning 3D ko‘rinishi"></canvas><span class="garage-fallback" hidden>3D ko‘rinish mavjud emas</span></div><div class="garage-options"></div><div class="garage-status" role="status"></div><button type="button" class="garage-confirm">Tanlab o‘ynash</button></section>';
+overlay.innerHTML='<section class="garage-panel" role="dialog" aria-modal="true" aria-label="Mashina tanlash"><header><div><small>YUNUSOBOD DRIVE</small><h2>Mashina tanlash</h2></div><button type="button" class="garage-close" aria-label="Yopish">×</button></header><div class="garage-view"><canvas aria-label="Mashinaning 3D ko‘rinishi"></canvas><button type="button" class="garage-prev" aria-label="Oldingi mashina">‹</button><button type="button" class="garage-next" aria-label="Keyingi mashina">›</button><span class="garage-fallback" hidden>3D ko‘rinish mavjud emas</span></div><div class="garage-options"></div><div class="garage-status" role="status"></div><button type="button" class="garage-confirm">Tanlab o‘ynash</button></section>';
 document.body.append(overlay);
 const options=overlay.querySelector('.garage-options'),view=overlay.querySelector('.garage-view'),canvas=view.querySelector('canvas');
 let pending=null,approved=false,active=chosen,renderer,scene,camera,model,frame=0;
@@ -95,6 +95,8 @@ function open(b){pending=b;active=chosen;overlay.hidden=false;refresh();cancelAn
 function close(){overlay.hidden=true;cancelAnimationFrame(frame);if(pending)pending.focus();pending=null}
 for(const id of ['mOff','mOn']){const b=document.getElementById(id);b.addEventListener('click',e=>{if(approved)return;e.preventDefault();e.stopImmediatePropagation();open(b)},true)}
 overlay.querySelector('.garage-close').onclick=close;
+overlay.querySelector('.garage-prev').onclick=()=>{active=(active+names.length-1)%names.length;refresh()};
+overlay.querySelector('.garage-next').onclick=()=>{active=(active+1)%names.length;refresh()};
 overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
 document.addEventListener('keydown',e=>{if(!overlay.hidden&&e.key==='Escape'){e.stopPropagation();close()}},true);
 overlay.querySelector('.garage-confirm').onclick=()=>{const b=pending;if(!b||!cache[active])return;select(active);close();approved=true;try{b.click()}finally{approved=false}};
