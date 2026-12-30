@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
+<script>if(window===top&&matchMedia('(pointer:coarse)').matches)location.replace('index.html'+location.search)</script>
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yunusobod Drive</title>
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=36">
 </head>
 <body>
 <a id="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="position:fixed;left:8px;bottom:calc(4px + env(safe-area-inset-bottom));z-index:4;color:white;background:#17212bbb;padding:2px 5px;border-radius:4px;font:10px system-ui;text-decoration:none">© OpenStreetMap</a>
@@ -28,28 +29,29 @@
 <script src="buildings.js?v=18"></script>
 <script src="city-data.js?v=1"></script>
 <script src="vehicle-physics.js?v=1"></script>
-<script src="game.js?v=26"></script>
+<script src="game.js?v=37"></script>
 <script src="city-world.js?v=2"></script>
 <script src="roads.js?v=24"></script>
 <script src="look.js?v=24"></script>
 <script src="courtyards.js?v=1"></script>
 <script src="street-detail.js?v=1"></script>
-<script src="perf.js?v=18"></script>
+<script src="perf.js?v=37"></script>
 <script src="vendor/peerjs.min.js"></script>
-<script src="net.js?v=18"></script>
+<script src="net.js?v=35"></script>
 <script src="gltf-loader.js?v=1"></script>
 <script src="meshopt-decoder.js?v=21"></script>
 <script src="wheel-map.js?v=1"></script>
 <script src="wheel-rig.js?v=1"></script>
-<script src="garage.js?v=24"></script>
+<script src="garage.js?v=35"></script>
 <script>
 (()=>{const f=document.createElement('footer');f.className='garage-credits';f.innerHTML='Nexia 2: <a href="https://sketchfab.com/3d-models/nexia-2-7356a1413a384f7f8290ddfbdee11a7f" target="_blank" rel="noopener">uzb_rx7</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Optimallashtirilgan, raqamlar olib tashlangan.</footer>';document.querySelector('.garage-panel')?.append(f)})();
 </script>
 <script>
 (()=>{const mode=new URLSearchParams(location.search).get('open');if(!mode)return;
- window.addEventListener('load',()=>{const id=mode==='online'?'mOn':mode==='offline'?'mOff':'mSet';const button=document.getElementById(id);if(button)button.click()}, {once:true});
+ window.addEventListener('load',()=>{const id=mode==='online'?'mOn':mode==='offline'?'mOff':'mSet';const button=document.getElementById(id);if(button)button.click();
+  if(mode==='settings'&&window!==top)document.getElementById('done').addEventListener('click',()=>parent.ydHome());
+ }, {once:true});
 })();
 </script>
 </body>
 </html>
-
