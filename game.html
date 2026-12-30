@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
+<a id="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="position:fixed;left:8px;bottom:calc(4px + env(safe-area-inset-bottom));z-index:4;color:white;background:#17212bbb;padding:2px 5px;border-radius:4px;font:10px system-ui;text-decoration:none">© OpenStreetMap</a>
+<style>body:has(#start) #osm-credit{display:none}</style>
 <div id="haze"></div><div id="vig"></div><div id="city">Toshkent</div>
 <div class="box" id="hud"></div>
 <div class="box" id="task"></div>
@@ -24,7 +26,9 @@
 <script src="vendor/three.min.js"></script>
 <script src="data.js?v=18"></script>
 <script src="buildings.js?v=18"></script>
-<script src="game.js?v=18"></script>
+<script src="city-data.js?v=1"></script>
+<script src="game.js?v=23"></script>
+<script src="city-world.js?v=1"></script>
 <script src="roads.js?v=18"></script>
 <script src="look.js?v=18"></script>
 <script src="perf.js?v=18"></script>

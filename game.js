@@ -137,7 +137,14 @@ const trunk={geo:new THREE.CylinderGeometry(.25,.35,3,6),mat:lam(0x6b4a2b),h:3},
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));crown.geo=g;
  crown.mat=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),alphaTest:.5,side:THREE.DoubleSide,emissive:0x0c1a06})}
 const lots=new Map(),used=new Set(),dummy=new THREE.Object3D();
-function put(type,px,pz,ry){const k=Math.floor(px/200)+','+Math.floor(pz/200);let c=lots.get(k);if(!c)lots.set(k,c=new Map());if(!c.has(type))c.set(type,[]);c.get(type).push([px,pz,ry])}
+const treeGrid=new Map();let mappedTree=false;
+for(const p of (window.CITY?.trees||[])){const k=Math.floor(p[0]/10)+','+Math.floor(p[1]/10);if(!treeGrid.has(k))treeGrid.set(k,[]);treeGrid.get(k).push(p)}
+function mappedTreeNear(x,z){const a=Math.floor(x/10),b=Math.floor(z/10);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const p of treeGrid.get((a+i)+','+(b+j))||[])if(Math.hypot(x-p[0],z-p[1])<5)return true;return false}
+function put(type,px,pz,ry){
+ if(window.CITY){if(Array.isArray(type.mat)&&CITY.district(px,pz))return;
+ if((type===trunk||type===crown||type===pole||type===lamp)&&CITY.blocked(px,pz,1.2))return;
+ if(!mappedTree&&(type===trunk||type===crown)&&CITY.district(px,pz)&&mappedTreeNear(px,pz))return}
+ const k=Math.floor(px/200)+','+Math.floor(pz/200);let c=lots.get(k);if(!c)lots.set(k,c=new Map());if(!c.has(type))c.set(type,[]);c.get(type).push([px,pz,ry])}
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 for(const [w,n,p] of roads)for(let i=0;i+3<p.length;i+=2){
  const dx=p[i+2]-p[i],dz=p[i+3]-p[i+1],l=Math.hypot(dx,dz);if(!l)continue;const ux=dx/l,uz=dz/l,ry=Math.atan2(-uz,ux);
@@ -202,6 +209,7 @@ function walkIn(d){const k=c=>keys[c]?1:0,gas=(k('KeyW')|k('ArrowUp'))-(k('KeyS'
  const free=(px,pz)=>!walls.some(w=>px>w[0]-.3&&px<w[2]+.3&&pz>w[1]-.3&&pz<w[3]+.3),m=gas*(keys.ShiftLeft||keys.ShiftRight?6:3.5)*d,nx=ix+Math.sin(ia)*m,nz=iz+Math.cos(ia)*m;
  if(free(nx,iz))ix=nx;if(free(ix,nz))iz=nz;
  IC.position.set(ix,1.65,iz);IC.lookAt(ix+Math.sin(ia),1.6,iz+Math.cos(ia))}
+if(window.CITY){mappedTree=true;for(const [tx,tz] of CITY.trees){if(near(tx,tz)[0]<.7||CITY.blocked(tx,tz,1.2))continue;put(trunk,tx,tz,0);put(crown,tx,tz,rnd()*6)}mappedTree=false}
 const chunks=[];
 for(const [k,c] of lots){const g=new THREE.Group(),[cx,cz]=k.split(',').map(Number);
  for(const [type,list] of c){const m=new THREE.InstancedMesh(type.geo,type.mat,list.length);list.forEach((q,i)=>{dummy.position.set(q[0],type===crown?4.4:type.h/2,q[1]);dummy.rotation.y=q[2];dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)});m.frustumCulled=false;m.castShadow=type!==lamp;g.add(m)}
@@ -405,7 +413,7 @@ const solids=new Map();
 for(const c of lots.values())for(const [ty,list] of c){const q=ty.geo.parameters||{},isB=Array.isArray(ty.mat);if(!isB&&ty!==trunk&&ty!==pole)continue;
  for(const [px,pz,ry] of list){const o=isB?{px,pz,c:Math.cos(ry),s:Math.sin(ry),w:q.width/2,d:q.depth/2}:{px,pz,r:ty===trunk?.4:.2},k=Math.floor(px/40)+','+Math.floor(pz/40);solids.has(k)?solids.get(k).push(o):solids.set(k,[o])}}
 for(const [lx,lz,w,d] of[[0,0,11,7],[-6.5,9.8,4.5,.1],[6.5,9.8,4.5,.1]]){const [px,pz]=SCH.W(lx,lz),o={px,pz,c:Math.cos(SCH.ry),s:Math.sin(SCH.ry),w,d},k=Math.floor(px/40)+','+Math.floor(pz/40);solids.has(k)?solids.get(k).push(o):solids.set(k,[o])}
-function hit(px,pz,r){const cx=Math.floor(px/40),cz=Math.floor(pz/40);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of solids.get((cx+i)+','+(cz+j))||[]){const dx=px-o.px,dz=pz-o.pz;
+function hit(px,pz,r){if(window.CITY?.blocked(px,pz,r))return true;const cx=Math.floor(px/40),cz=Math.floor(pz/40);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of solids.get((cx+i)+','+(cz+j))||[]){const dx=px-o.px,dz=pz-o.pz;
  if(o.r){if(Math.hypot(dx,dz)<r+o.r)return true}else if(Math.abs(dx*o.c-dz*o.s)<o.w+r&&Math.abs(dx*o.s+dz*o.c)<o.d+r)return true}return false}
 const carHit=(px,pz,an)=>[1.4,-1.4].some(f=>hit(px+Math.sin(an)*f,pz+Math.cos(an)*f,.9));
 // ---- yo'l tarmog'i va eng qisqa yo'l (A*)
