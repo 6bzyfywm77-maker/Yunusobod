@@ -43,7 +43,7 @@ function normalFrom(img,k){const W=img.width,H=img.height,c=document.createEleme
 function roughFrom(img){const W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0);const d=g.getImageData(0,0,W,H),p=d.data,T=Math.PI*2;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,u=x/W*T,v=y/H*T,worn=Math.max(0,Math.sin(u+2*Math.sin(v))*Math.sin(2*v+Math.sin(3*u))),r=Math.max(0,Math.min(255,235+(105-p[i])*.8-worn*110));p[i]=p[i+1]=p[i+2]=r}
  g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
-const roadM=[];function mesh(arr,color){const mat=new THREE.MeshStandardMaterial({color,map:grain,bumpMap:grain,bumpScale:.055,roughness:.88,metalness:0,envMapIntensity:.55,side:THREE.DoubleSide});roadM.push(mat);
+const roadM=[];function mesh(arr,color){const mat=new THREE.MeshStandardMaterial({color,map:grain,bumpMap:grain,bumpScale:.04,roughness:.92,metalness:0,envMapIntensity:.5,side:THREE.DoubleSide});roadM.push(mat);
  const tiles=new Map();for(let i=0;i<arr.length;i+=9){const k=Math.floor(arr[i]/600)+','+Math.floor(arr[i+2]/600);let t=tiles.get(k);if(!t)tiles.set(k,t=[]);for(let j=0;j<9;j++)t.push(arr[i+j])}
  for(const p of tiles.values()){const g=new THREE.BufferGeometry(),uv=[],nr=[];for(let i=0;i<p.length;i+=3){uv.push(p[i]/8,p[i+2]/8);nr.push(0,-1,0)}g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.matrixAutoUpdate=false;S.add(m)}}
 mesh(walk,0xaaa59b);mesh(big,0x45474b);mesh(thin,0x55575b);mesh(line,0xffffff);
@@ -83,7 +83,7 @@ const wheelM=std(0xffffff,{map:atlas,metalness:.4,roughness:.35});
 for(const m of[headM,tailM]){m.transparent=true;m.opacity=.4;m.blending=THREE.AdditiveBlending;m.depthWrite=false;m.color.set(0);m.envMapIntensity=0;m.roughness=1;m.metalness=1}
 const lens=new THREE.SphereGeometry(1,14,10);
 function car(color,taxi){const g=new THREE.Group();
- const paint=new THREE.MeshPhysicalMaterial({color,map:atlas,metalness:.2,roughness:.26,clearcoat:1,clearcoatRoughness:.035,envMapIntensity:1.25,side:THREE.DoubleSide});
+ const paint=new THREE.MeshPhysicalMaterial({color,map:atlas,metalness:.15,roughness:.35,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.1,side:THREE.DoubleSide});
  const add=(geo,m,x=0,y=0,z=0,par=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);par.add(o);return o};
  add(body,paint).castShadow=true;
  add(new THREE.PlaneGeometry(2.4,5.2),blob,0,.14,0).rotation.x=-Math.PI/2;
@@ -101,7 +101,7 @@ const me=car(0xeceef2,false);
  const D=GAME_DATA.car;
  const bin=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer;
  const mk=(color,metalness,roughness,o)=>{const q=new THREE.MeshStandardMaterial(Object.assign({color,metalness,roughness,side:THREE.DoubleSide},o));q.userData.keep=true;return q};
- const mats=[mk(0xf1f3f7,.22,.24,{emissive:0x141414}),mk(0xb8bdc4,.92,.22),mk(0x8a0a10,.3,.25,{emissive:0xff1018,emissiveIntensity:.25}),mk(0xd97a12,.3,.3),mk(0x0a0e14,.9,.06),mk(0x121315,.3,.55),mk(0x0b0b0c,0,.9)];
+ const mats=[mk(0xf1f3f7,.25,.28,{emissive:0x141414}),mk(0xb8bdc4,.9,.25),mk(0x8a0a10,.3,.25,{emissive:0xff1018,emissiveIntensity:.25}),mk(0xd97a12,.3,.3),mk(0x0a0e14,.9,.06),mk(0x121315,.3,.55),mk(0x0b0b0c,0,.9)];
  const smooth=g=>{const P=g.attributes.position,N=g.attributes.normal,o=N.array.slice(),h=new Map(),key=i=>P.getX(i).toFixed(3)+','+P.getY(i).toFixed(3)+','+P.getZ(i).toFixed(3);
   for(let i=0;i<P.count;i++){const k=key(i);h.has(k)?h.get(k).push(i):h.set(k,[i])}
   for(const l of h.values())for(const i of l){let x=0,y=0,z=0;for(const j of l)if(o[i*3]*o[j*3]+o[i*3+1]*o[j*3+1]+o[i*3+2]*o[j*3+2]>.6){x+=o[j*3];y+=o[j*3+1];z+=o[j*3+2]}const n=Math.hypot(x,y,z)||1;N.setXYZ(i,x/n,y/n,z/n)}};
