@@ -12,41 +12,9 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:12px;background:#091522dc;color:white;font-weight:700}
 #loading i{width:42px;height:42px;border:4px solid #ffffff44;border-top-color:#51a7ff;border-radius:50%;animation:spin .8s linear infinite;margin:auto}@keyframes spin{to{transform:rotate(360deg)}}
 [hidden]{display:none!important}
-</style></head><body><main class="shell"><div id="home"><img src="menu.jpg?v=31" alt="Yunusobod Drive"><button id="off" aria-label="Offline"></button><button id="on" aria-label="Online"></button><button id="settings" aria-label="Sozlamalar"></button></div><div id="loading" hidden role="status"><i></i>O‘yin yuklanmoqda…</div></main>
+</style></head><body><main class="shell"><div id="home"><img src="menu.jpg?v=34" alt="Yunusobod Drive"><button id="off" aria-label="Offline"></button><button id="on" aria-label="Online"></button><button id="settings" aria-label="Sozlamalar"></button></div><div id="loading" hidden role="status"><i></i>O‘yin yuklanmoqda…</div></main>
 <script>
-const shell=document.querySelector('.shell'),home=document.getElementById('home'),loading=document.getElementById('loading');let frame;
-function launch(action){
- if(frame)return;
- loading.hidden=false;
- frame=document.createElement('iframe');
- frame.title='Yunusobod Drive';
- frame.allow='microphone; autoplay; fullscreen';
- frame.style.visibility='hidden';
- let handled=false;
- frame.onload=()=>{
-  if(handled)return;
-  handled=true;
-  frame.style.visibility='visible';
-  home.hidden=true;
-  loading.hidden=true;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   try{
-    const b=frame.contentDocument&&frame.contentDocument.getElementById(action);
-    if(!b)throw Error('Game menu button missing');
-    b.click();
-   }catch(_){
-    frame.remove();frame=null;home.hidden=false;
-    loading.hidden=true;
-    alert('O‘yin yuklanmadi. Internetni tekshirib, qayta urinib ko‘ring.');
-   }
-  }));
- };
- frame.onerror=()=>{
-  frame?.remove();frame=null;home.hidden=false;loading.hidden=true;
-  alert('O‘yin fayli yuklanmadi. Qayta urinib ko‘ring.');
- };
- frame.src='game.html?v=33';
- shell.append(frame);
-}
-document.getElementById('off').onclick=()=>launch('mOff');document.getElementById('on').onclick=()=>launch('mOn');document.getElementById('settings').onclick=()=>launch('mSet');
+document.getElementById('off').addEventListener('click',()=>{location.href='game.html?open=offline&v=34'});
+document.getElementById('on').addEventListener('click',()=>{location.href='game.html?open=online&v=34'});
+document.getElementById('settings').addEventListener('click',()=>{location.href='game.html?open=settings&v=34'});
 </script></body></html>
