@@ -28,8 +28,8 @@ function advance(s,u,input,dt,index=0){
  if(speed<3&&!braking&&gas!==0)rpmTarget=Math.max(rpmTarget,850+Math.abs(gas)*1400*(1-speed/3));
  s.rpm=approach(s.rpm||850,clamp(rpmTarget,850,6500),12,dt);
  // Steering rack rate and speed-sensitive steering assistance.
- const maxSteer=.62/(1+speed*speed/220),target=turn*maxSteer;
- s.delta=approach(s.delta,target,10,dt);
+ const maxSteer=(.62*.85)/(1+speed*speed/220),target=turn*maxSteer;
+ s.delta=approach(s.delta,target,9,dt);
  const driven=!braking&&Math.abs(gas)>0&&(speed<.25||gas*sign>0);
  const direction=s.reverse?-1:1;
  const curve=clamp(1-.32*Math.pow((s.rpm-3300)/3600,2),.45,1);
