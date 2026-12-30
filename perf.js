@@ -1,9 +1,20 @@
-// ---- tezlik: uzoqdagini chizmaslik, soya 2 kadrda bir, moslashuvchan aniqlik
+// ---- tezlik: hududlarni oqim bilan ulash, soya siyrakroq, avtomatik FPS
 (()=>{
-sun.shadow.mapSize.set(1024,1024);R.shadowMap.autoUpdate=false;let f=0;
-(function sh(){if(++f%2===0)R.shadowMap.needsUpdate=true;requestAnimationFrame(sh)})();
-const dir=new THREE.Vector3();
-setInterval(()=>{C.getWorldDirection(dir);for(const [q] of fine){const c=q.parent&&q.parent.userData.c;if(c)q.visible=Math.hypot(c[0]-C.position.x,c[1]-C.position.z)<170}},150);
-let n=0,t0=performance.now(),pr=Math.min(devicePixelRatio,1.25);
-(function res(t){n++;if(t-t0>2000){const fps=n*1000/(t-t0),max=Math.min(devicePixelRatio,cfg.q?1.5:1.1);let p=pr;if(fps<40)p-=.15;else if(fps>55)p+=.1;p=Math.max(.65,Math.min(max,p));if(Math.abs(p-pr)>.01){pr=p;R.setPixelRatio(p);R.setSize(innerWidth,viewH())}n=0;t0=t}requestAnimationFrame(res)})(t0);
+sun.shadow.mapSize.set(1024,1024);R.shadowMap.autoUpdate=false;
+// qimirlamaydigan obyektlar matritsasi qayta hisoblanmaydi
+for(const [g] of chunks){g.updateMatrix();g.matrixAutoUpdate=false;for(const m of g.children){m.updateMatrix();m.matrixAutoUpdate=false}}
+window.STREAM=true;window.LOAD=0;
+let f=0,n=0,t0=performance.now(),slow=0,fast=0,scale=1;
+(function tick(t){requestAnimationFrame(tick);
+ if(++f%(window.LOAD?3:2)===0)R.shadowMap.needsUpdate=true;
+ n++;if(t-t0<2000)return;const fps=n*1000/(t-t0),gap=t-t0;n=0;t0=t;
+ if(gap>4000||document.hidden)return;
+ slow=fps<40?slow+1:0;fast=fps>54?fast+1:0;
+ // hisob-kitob doim avtomatik kamayadi; aniqlik faqat foydalanuvchi yoqsa
+ if(slow>=2){slow=0;if(!window.LOAD)window.LOAD=1;else if(cfg.res)scale=Math.max(.7,scale-.1)}
+ if(fast>=3){fast=0;if(scale<1)scale=Math.min(1,scale+.1);else window.LOAD=0}
+ if(!cfg.res)scale=1;
+ const p=Math.min(devicePixelRatio,cfg.q?1.5:1.1)*scale;
+ if(Math.abs(R.getPixelRatio()-p)>.01){R.setPixelRatio(p);R.setSize(innerWidth,viewH())}
+})(t0);
 })();
