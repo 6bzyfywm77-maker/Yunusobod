@@ -42,8 +42,9 @@ function advance(s,u,input,dt,index=0){
  const desired=force-resistance-(brakeForce+handForce)*sign;
  const transfer=clamp((s.accel||0)*p.mass*p.height/L,-p.mass*g*.22,p.mass*g*.22);
  const frontLoad=p.mass*g*p.lr/L-transfer,rearLoad=p.mass*g*p.lf/L+transfer;
- const fxF=clamp(force-(brakeForce*.70)*sign,-mu*frontLoad,mu*frontLoad);
- const fxR=clamp(-(brakeForce*.30+handForce)*sign,-mu*rearLoad,mu*rearLoad);
+ const driveFront=force*.52,driveRear=force*.48;
+ const fxF=clamp(driveFront-(brakeForce*.70)*sign,-mu*frontLoad,mu*frontLoad);
+ const fxR=clamp(driveRear-(brakeForce*.30+handForce)*sign,-mu*rearLoad,mu*rearLoad);
  const frontGrip=Math.sqrt(Math.max(0,(mu*frontLoad)**2-fxF*fxF));
  const rearGrip=Math.sqrt(Math.max(0,(mu*rearLoad*(hand?.18:1))**2-Math.min(Math.abs(fxR),mu*rearLoad*(hand?.18:1))**2));
  let w=s.lat||0,r=s.yaw||0,sideAcc=0;
