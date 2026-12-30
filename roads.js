@@ -37,5 +37,5 @@ const kinds={curb:[new THREE.BoxGeometry(.24,.2,3).translate(0,.1,0),std({color:
  hole:[flat(.85,.85).translate(0,.105,0),std({map:texOf(lid,1),transparent:true,alphaTest:.5,roughness:.5,metalness:.6})]};
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),P=new THREE.Vector3(),ONE=new THREE.Vector3(1,1,1);
 const groups=[];for(const c of cells.values()){const g=new THREE.Group();for(const k in kinds){if(!c[k].length)continue;const m=new THREE.InstancedMesh(kinds[k][0],kinds[k][1],c[k].length);c[k].forEach(([x,z,a],i)=>m.setMatrixAt(i,M.compose(P.set(x,0,z),Q.setFromAxisAngle(Y,a),ONE)));m.frustumCulled=false;m.receiveShadow=true;g.add(m)}g.visible=false;S.add(g);groups.push([g,c.x,c.z])}
-(function lod(){for(const [g,x,z] of groups)g.visible=Math.hypot(x-C.position.x,z-C.position.z)<220;setTimeout(lod,400)})();
+(function lod(){for(const [g,x,z] of groups)g.visible=Math.hypot(x-C.position.x,z-C.position.z)<420;setTimeout(lod,400)})();
 })();
