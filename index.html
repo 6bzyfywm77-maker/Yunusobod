@@ -1,24 +1,26 @@
-<!DOCTYPE html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Yunusobod Drive</title>
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Yunusobod Drive</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#000}
-iframe{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;border:0}
-#load{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#05080f;color:#fff;font:800 24px system-ui,sans-serif;letter-spacing:.06em;transition:opacity .4s}
-#load i{width:56px;height:56px;border-radius:50%;border:5px solid #ffffff22;border-top-color:#2f8cff;animation:spin .9s linear infinite}
-#load small{font:500 14px system-ui,sans-serif;opacity:.7;letter-spacing:0}
-#load.done{opacity:0;pointer-events:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* telefon tik turganda (burish qulflangan bo‘lsa ham) o‘yin yotiq chiziladi */
-@media (orientation:portrait) and (pointer:coarse){
-iframe,#load{left:100vw;top:env(safe-area-inset-top,0px);width:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:100vw;transform-origin:0 0;transform:rotate(90deg)}}
-</style></head><body>
-<div id="load" role="status"><i></i>YUNUSOBOD DRIVE<small>Yuklanmoqda…</small></div>
-<iframe src="game.html?v=19" allow="microphone; autoplay; fullscreen" title="Yunusobod Drive"></iframe>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08111d;font-family:system-ui,sans-serif}
+.shell{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden}
+@media(orientation:portrait) and (pointer:coarse){.shell{left:100vw;top:0;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}}
+#home{position:absolute;inset:0}#home img{width:100%;height:100%;display:block}
+button{cursor:pointer}#home button{position:absolute;background:transparent;border:0;border-radius:12px;padding:0}
+#home button:focus-visible{outline:3px solid #69b5ff;outline-offset:2px}
+#off{left:5.6%;top:52%;width:30.3%;height:12.4%}#on{left:5.6%;top:67.6%;width:30.3%;height:13.4%}#settings{left:91.5%;top:3.2%;width:5.8%;height:10%}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:12px;background:#091522dc;color:white;font-weight:700}
+#loading i{width:42px;height:42px;border:4px solid #ffffff44;border-top-color:#51a7ff;border-radius:50%;animation:spin .8s linear infinite;margin:auto}@keyframes spin{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+</style></head><body><main class="shell"><div id="home"><img src="menu.jpg" alt="Yunusobod Drive"><button id="off" aria-label="Offline"></button><button id="on" aria-label="Online"></button><button id="settings" aria-label="Sozlamalar"></button></div><div id="loading" hidden role="status"><i></i>O‘yin yuklanmoqda…</div></main>
 <script>
-(()=>{const f=document.querySelector('iframe'),l=document.getElementById('load'),done=()=>l.classList.add('done');
-f.addEventListener('load',()=>setTimeout(done,800));
-setTimeout(()=>{if(!l.classList.contains('done'))l.querySelector('small').textContent='Internet sekin, biroz kuting…'},15000);})();
-</script>
-</body></html>
+const shell=document.querySelector('.shell'),home=document.getElementById('home'),loading=document.getElementById('loading');let frame;
+function launch(action){
+ if(frame)return;loading.hidden=false;frame=document.createElement('iframe');frame.title='Yunusobod Drive';frame.allow='microphone; autoplay; fullscreen';frame.style.visibility='hidden';
+ frame.onload=()=>{if(frame.dataset.ready){location.reload();return}frame.dataset.ready='1';
+ try{const b=frame.contentDocument.getElementById(action);if(!b)throw Error();b.click();frame.style.visibility='visible';home.hidden=true;loading.hidden=true}
+ catch(_){loading.textContent='O‘yin ochilmadi. Sahifani yangilang.'}};
+ frame.src='game.html?v=21';shell.append(frame);
+}
+document.getElementById('off').onclick=()=>launch('mOff');document.getElementById('on').onclick=()=>launch('mOn');document.getElementById('settings').onclick=()=>launch('mSet');
+</script></body></html>

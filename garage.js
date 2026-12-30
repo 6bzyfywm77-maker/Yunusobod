@@ -17,13 +17,30 @@ function load(i){
  const file=['','gentra','cobalt','nexia'][i];
  const task=new Promise((resolve,reject)=>{
   if(!THREE.GLTFLoader)return reject(Error('GLTFLoader unavailable'));
-  new THREE.GLTFLoader().load('cars/'+file+'.glb?v=1',g=>{
+  new THREE.GLTFLoader().setMeshoptDecoder(globalThis.MeshoptDecoder).load('cars/'+file+'.glb?v=1',g=>{
    const body=new THREE.Group();body.add(g.scene);body.visible=false;
-   body.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});
+   body.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});decorate(body,i);
    cache[i]={body,wheels:[]};resolve(cache[i]);
   },undefined,reject);
  });
  loading.set(i,task);task.catch(()=>loading.delete(i));return task;
+}
+function decorate(body,i){
+ body.updateMatrixWorld(true);
+ const ray=new THREE.Raycaster(),black=new THREE.MeshStandardMaterial({color:0x111318,roughness:.55}),rim=new THREE.MeshStandardMaterial({color:0x515964,metalness:.55,roughness:.35});
+ function surface(y,side){
+  ray.set(new THREE.Vector3(0,y,side*4),new THREE.Vector3(0,0,-side));
+  const hit=ray.intersectObject(body,true)[0];return hit?hit.point.z:side*2.32;
+ }
+ for(const side of [-1,1]){
+  const y=.50,z=surface(y,side)+side*.018;
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(.53,.135,.025),rim);frame.position.set(0,y,z);body.add(frame);
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(.50,.112,.028),black);plate.position.set(0,y,z+side*.008);body.add(plate);
+ }
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;
+ const ctx=canvas.getContext('2d');ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 58px Arial';ctx.fillStyle='#d4dce5';ctx.fillText(names[i].toUpperCase(),256,48);
+ const tex=new THREE.CanvasTexture(canvas),badge=new THREE.Mesh(new THREE.PlaneGeometry(.48,.09),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
+ const y=.78;badge.position.set(0,y,surface(y,-1)-.025);badge.rotation.y=Math.PI;body.add(badge);
 }
 function select(i){
  if(!Number.isInteger(i)||i<0||i>=names.length)return;
