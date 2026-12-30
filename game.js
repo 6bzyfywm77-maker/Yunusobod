@@ -9,11 +9,11 @@ function viewH(){const v=window.visualViewport;return v&&v.scale<1.01?Math.round
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('start').textContent='3D kutubxona yuklanmadi. Internetni tekshirib, sahifani yangilang.';throw 0}
 const [names,roads]=GAME_DATA.map;
-const R=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+const R=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.setSize(innerWidth,viewH());document.body.prepend(R.domElement);
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const S=new THREE.Scene();const sk=document.createElement('canvas');sk.width=2;sk.height=256;{const g=sk.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3f7fc4');gr.addColorStop(.55,'#cfe4f2');g.fillStyle=gr;g.fillRect(0,0,2,256)}S.background=new THREE.CanvasTexture(sk);S.fog=new THREE.Fog(0xcfe4f2,220,750);
-const C=new THREE.PerspectiveCamera(65,innerWidth/viewH(),.8,350);
+const C=new THREE.PerspectiveCamera(65,innerWidth/viewH(),.5,900);
 S.add(new THREE.HemisphereLight(0xffffff,0x667755,1));
 const sun=new THREE.DirectionalLight(0xfff2d0,.5);sun.position.set(50,90,20);S.add(sun);
 function box(w,h,d,c,x,y,z,p=S){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);p.add(m);return m}
@@ -509,7 +509,7 @@ const mistC=document.createElement('canvas');mistC.width=mistC.height=64;{const 
 const mistT=new THREE.CanvasTexture(mistC),mist=Array.from({length:10},(_,i)=>{const q=new THREE.Sprite(new THREE.SpriteMaterial({map:mistT,color:0xe8dcd8,transparent:true,depthWrite:false}));q.userData.t=i/10;S.add(q);return q});
 const duskFog=new THREE.Color(0xd9c3bd);
 function winter(night,d,tx,tz){const day=1-night;
- S.fog.color.lerp(duskFog,day*.8);S.fog.far=Math.min(S.fog.far,280);sun.color.lerp(new THREE.Color(0xffc49a),day);
+ S.fog.color.lerp(duskFog,day*.8);S.fog.far=Math.min(S.fog.far,430);sun.color.lerp(new THREE.Color(0xffc49a),day);
  dome.material.color.lerp(new THREE.Color(1.08,.93,.92),day);
  for(const m of roadM.slice(1,3)){m.roughness=.2;m.envMapIntensity=.9;m.color.set(0x3a3a3e)}
  for(const ty of types)ty.mat[0].emissiveIntensity=Math.max(night*1.6,.45);
@@ -539,7 +539,7 @@ const cfg={cam:1,sens:1,ps:1,hd:1,snd:1,map:1,pn:1,nm:1,rg:1,ao:1,sky:1,sh:1,pr:
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('yd-set')||'{}'))}catch(e){}
 const phone=matchMedia('(pointer:coarse)').matches;if(cfg.v!==2){cfg.v=2;cfg.sens=1;cfg.q=phone?0:1}
 cfg.sens=1.3;cfg.q=0;cfg.cam=1; // har kirishda: rul yuqori, grafika tez, kamera o‘rta
-function quality(){Object.assign(cfg,{ps:1,pn:1,nm:1,rg:1,ao:1,sky:1,pt:1,sss:1,cg:1},{hd:0,sh:0,pr:0,vl:0,mb:0,cg:0,nm:0,rg:0,sss:0,pt:0})}
+function quality(){Object.assign(cfg,{ps:1,pn:1,nm:1,rg:1,ao:1,sky:1,pt:1,sss:1,cg:1},{hd:cfg.q?1:0,sh:phone?0:1,pr:0,vl:0,mb:0})}
 quality();
 
 const grade=R.domElement.style.filter,stash=new Map();let shNow=null;
@@ -565,7 +565,7 @@ function fxFrame(){
  R.setRenderTarget(refRT);R.render(S,refCam);R.setRenderTarget(null);for(const o of hidden)o.visible=true;
  mirror.position.x=C.position.x+(me.position.x-C.position.x);mirror.position.z=me.position.z;mirror.visible=true}
 function apply(){applyFx();document.documentElement.style.setProperty('--ps',cfg.ps);
- R.setPixelRatio(Math.min(devicePixelRatio,1));R.setSize(innerWidth,viewH());
+ R.setPixelRatio(Math.min(devicePixelRatio,[phone?1.25:1,1.75,2.25][cfg.hd]));R.setSize(innerWidth,viewH());
  $('map').style.setProperty('display',cfg.map?'block':'none','important');
  if(typeof ac!=='undefined'&&ac)cfg.snd?ac.resume():ac.suspend();
  try{localStorage.setItem('yd-set',JSON.stringify(cfg))}catch(e){}}
@@ -599,11 +599,11 @@ function autoQuality(dt){if(!on||document.hidden||dt>.5)return;slowT+=dt;slowN++
  const lk=window.look||{a:0,h:0},ca=camA+lk.a;C.position.set(tx-Math.sin(ca)*far,(foot?2.4:2.3)+lk.h,tz-Math.cos(ca)*far);
  C.lookAt(tx+Math.sin(ca)*4,foot?1.4:1.1,tz+Math.cos(ca)*4);if(car_.shake>.01){C.position.x+=(Math.random()-.5)*car_.shake*.25;C.position.y+=(Math.random()-.5)*car_.shake*.18;car_.shake*=Math.exp(-6*d)}C.fov+=((innerWidth<viewH()?70:58)+(boost?4:0)-C.fov)*Math.min(1,d*4);C.updateProjectionMatrix();
  dome.position.copy(C.position);sun.position.set(tx+60,34,tz+28);sun.target.position.set(tx,0,tz);
- if(mapN%6===0)$('hud').innerHTML='<span class="spd">'+(foot?'—':Math.round(Math.abs(v)*3.6))+'</span> '+(foot?'piyoda':'km/soat<br>'+(v<-.3?'R':car_.gear)+'-uzatma, '+Math.round(car_.rpm/100)*100+' ayl/daq')+'<div class="bar"><i style="width:'+nitro+'%"></i></div>'+(TOUCH?'':'Nitro')+(goal?'<br>Manzilgacha '+Math.round(Math.hypot(goal[0]-tx,goal[1]-tz))+' m':'');
+ $('hud').innerHTML='<span class="spd">'+(foot?'—':Math.round(Math.abs(v)*3.6))+'</span> '+(foot?'piyoda':'km/soat<br>'+(v<-.3?'R':car_.gear)+'-uzatma, '+Math.round(car_.rpm/100)*100+' ayl/daq')+'<div class="bar"><i style="width:'+nitro+'%"></i></div>'+(TOUCH?'':'Nitro')+(goal?'<br>Manzilgacha '+Math.round(Math.hypot(goal[0]-tx,goal[1]-tz))+' m':'');
  $('task').textContent=msg;$('task').hidden=!msg;
  $('street').textContent=street;$('street').hidden=!street;
- if(++mapN%8===0)drawMap();
- {const fx_=Math.sin(ca),fz_=Math.cos(ca);for(const c of chunks){const dx=c[1]-C.position.x,dz=c[2]-C.position.z;c[0].visible=Math.hypot(dx,dz)<(TOUCH?230:290)&&dx*fx_+dz*fz_>-150}}
+ if(full||!TOUCH||++mapN%6===0)drawMap();
+ for(const c of chunks)c[0].visible=Math.hypot(c[1]-x,c[2]-z)<300;
  for(const n of peds)n.g.visible=n.g.position.distanceTo(C.position)<85;
  fx(d);
  const e=Math.sin((tod-6)/12*Math.PI),night=1-Math.max(0,Math.min(1,e*2.5+.25));
@@ -611,7 +611,7 @@ function autoQuality(dt){if(!on||document.hidden||dt>.5)return;slowT+=dt;slowN++
  R.toneMappingExposure=Math.max(R.toneMappingExposure,.95);if(night>.8){sun.intensity=.45;sun.color.setHex(0x8fa8e0)}
  for(const ty of types)ty.mat[0].emissiveIntensity=night*1.6;
  lit=lights===null?night>.3||rain:lights;lamp2.intensity=lit?3.5:0;beam.visible=lit;for(const q of halos)q.visible=lit;headM.emissiveIntensity=lit?4.5:.15;for(const q of halos)q.scale.set(1.8,1.2,1);headM.opacity=lit?1:.4;
- for(const q of pools)q.visible=night>.4;blurM.uniforms.nt.value=night;for(const q of vols)q.visible=night>.3;lampVol.uniforms.p.value=(rain?.45:.3)*night;for(const q of carBeams)q.visible=lit;carVol.uniforms.p.value=(rain?.4:.28)*Math.max(night,rain?.6:.15);for(const q of lampGlow)q.visible=night>.3;lampGlowM.opacity=Math.min(1,night*1.2);for(const [q,m] of fine)q.visible=m.visible&&Math.hypot(q.parent.userData.c[0]-tx,q.parent.userData.c[1]-tz)<(TOUCH?150:190);
+ for(const q of pools)q.visible=night>.4;blurM.uniforms.nt.value=night;for(const q of vols)q.visible=night>.3;lampVol.uniforms.p.value=(rain?.45:.3)*night;for(const q of carBeams)q.visible=lit;carVol.uniforms.p.value=(rain?.4:.28)*Math.max(night,rain?.6:.15);for(const q of lampGlow)q.visible=night>.3;lampGlowM.opacity=Math.min(1,night*1.2);for(const [q,m] of fine)q.visible=m.visible&&Math.hypot(q.parent.userData.c[0]-tx,q.parent.userData.c[1]-tz)<480;
  for(const m of roadM){m.roughness=rain?.22:.92;m.envMapIntensity=rain?.5+.6*(1-night):.5*(1-night*.8)}
  const braking=keys.Space||keys.KeyS||keys.ArrowDown;me.children.forEach(o=>{if(o.name==='stop')o.visible=lit||!!braking&&!foot});
  for(const f of flames){f.visible=boost;f.scale.set(1,1,.7+Math.random()*.6)}
