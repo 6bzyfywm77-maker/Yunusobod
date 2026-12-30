@@ -1,6 +1,6 @@
 // Avtomobil tanlash va yengil protsedural sedan modellari.
 (()=>{
-const names=['Malibu 2','Cobalt','Nexia 2'];
+const names=['Malibu 2','Nexia 2','Cobalt'];
 const original={body:me.userData.body,wheels:me.userData.wheels};
 const cache=[original];let chosen=0;
 const mat=(c,r=.4,m=.1)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,side:THREE.DoubleSide});
@@ -8,7 +8,7 @@ const loading=new Map();
 function load(i){
  if(cache[i])return Promise.resolve(cache[i]);
  if(loading.has(i))return loading.get(i);
- const file=['','cobalt','nexia'][i];
+ const file=['','nexia','cobalt'][i];
  const task=new Promise((resolve,reject)=>{
   if(!THREE.GLTFLoader)return reject(Error('GLTFLoader unavailable'));
   new THREE.GLTFLoader().setMeshoptDecoder(globalThis.MeshoptDecoder).load('cars/'+file+'.glb?v=1',g=>{
