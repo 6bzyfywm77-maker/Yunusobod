@@ -61,9 +61,9 @@ function select(i){
  const next=cache[i];if(!next.body.parent)me.add(next.body);
  for(const w of next.wheels){if(!w.hub.parent)me.add(w.hub);w.hub.visible=true}
  next.body.visible=true;window.YD_CAR_INDEX=i;me.userData.body=next.body;me.userData.wheels=next.wheels;chosen=i;
- try{localStorage.setItem('yd-car-v2',String(i))}catch(_){}
+ try{localStorage.setItem('yd-car-v3',String(i))}catch(_){}
 }
-let saved=0;try{saved=Number(localStorage.getItem('yd-car-v2')||0)}catch(_){}
+let saved=0;try{saved=Number(localStorage.getItem('yd-car-v3')||0)}catch(_){}
 if(Number.isInteger(saved)&&saved>0&&saved<names.length)load(saved).then(()=>{if(chosen===0&&!pending)select(saved)}).catch(()=>{});
 const overlay=document.createElement('div');overlay.id='garage';overlay.hidden=true;
 overlay.innerHTML='<section class="garage-panel" role="dialog" aria-modal="true" aria-label="Mashina tanlash"><header><div><small>YUNUSOBOD DRIVE</small><h2>Mashina tanlash</h2></div><button type="button" class="garage-close" aria-label="Yopish">×</button></header><div class="garage-view"><canvas aria-label="Mashinaning 3D ko‘rinishi"></canvas><span class="garage-fallback" hidden>3D ko‘rinish mavjud emas</span></div><div class="garage-options"></div><div class="garage-status" role="status"></div><button type="button" class="garage-confirm">Tanlab o‘ynash</button></section>';
