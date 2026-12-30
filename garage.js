@@ -69,7 +69,7 @@ const overlay=document.createElement('div');overlay.id='garage';overlay.hidden=t
 overlay.innerHTML='<section class="garage-panel" role="dialog" aria-modal="true" aria-label="Mashina tanlash"><header><div><small>YUNUSOBOD DRIVE</small><h2>Mashina tanlash</h2></div><button type="button" class="garage-close" aria-label="Yopish">×</button></header><div class="garage-view"><canvas aria-label="Mashinaning 3D ko‘rinishi"></canvas><button type="button" class="garage-prev" aria-label="Oldingi mashina">‹</button><button type="button" class="garage-next" aria-label="Keyingi mashina">›</button><span class="garage-fallback" hidden>3D ko‘rinish mavjud emas</span></div><div class="garage-options"></div><div class="garage-status" role="status"></div><button type="button" class="garage-confirm">Tanlab o‘ynash</button></section>';
 document.body.append(overlay);
 const options=overlay.querySelector('.garage-options'),view=overlay.querySelector('.garage-view'),canvas=view.querySelector('canvas');
-let pending=null,approved=false,active=chosen,renderer,scene,camera,model,frame=0;
+let pending=null,active=chosen,renderer,scene,camera,model,frame=0;
 const buttons=names.map((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{active=i;refresh()};options.append(b);return b});
 function preview(){
  if(!renderer){try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(35,1,.1,50);scene.add(new THREE.HemisphereLight(0xe7f2ff,0x596579,.95));const l=new THREE.DirectionalLight(0xffffff,1.8);l.position.set(4,7,3);scene.add(l)}catch(_){view.querySelector('span').hidden=false;return}}
@@ -91,13 +91,14 @@ function draw(t){if(overlay.hidden)return;frame=requestAnimationFrame(draw);if(!
  const w=Math.max(1,view.clientWidth),h=Math.max(1,view.clientHeight);if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  const a=.75+t*.00016;const dist=Math.max(7.5,5.5/(2*Math.tan(35*Math.PI/360)*Math.min(1,w/h)));camera.position.set(Math.sin(a)*dist,1.1+dist*.23,Math.cos(a)*dist);camera.lookAt(0,.75,0);renderer.render(scene,camera);
 }
-function open(b){pending=b;active=chosen;overlay.hidden=false;refresh();cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);buttons[active].focus()}
-function close(){overlay.hidden=true;cancelAnimationFrame(frame);if(pending)pending.focus();pending=null}
-for(const id of ['mOff','mOn']){const b=document.getElementById(id);b.addEventListener('click',e=>{if(approved)return;e.preventDefault();e.stopImmediatePropagation();open(b)},true)}
+function open(mode){pending=mode;active=chosen;overlay.hidden=false;refresh();cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);buttons[active].focus()}
+window.YDOpenGarage=mode=>open(mode);
+function close(){overlay.hidden=true;cancelAnimationFrame(frame);pending=null}
+
 overlay.querySelector('.garage-close').onclick=close;
 overlay.querySelector('.garage-prev').onclick=()=>{active=(active+names.length-1)%names.length;refresh()};
 overlay.querySelector('.garage-next').onclick=()=>{active=(active+1)%names.length;refresh()};
 overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
 document.addEventListener('keydown',e=>{if(!overlay.hidden&&e.key==='Escape'){e.stopPropagation();close()}},true);
-overlay.querySelector('.garage-confirm').onclick=()=>{const b=pending;if(!b||!cache[active])return;select(active);close();approved=true;try{b.click()}finally{approved=false}};
+overlay.querySelector('.garage-confirm').onclick=()=>{const mode=pending;if(!mode||!cache[active])return;select(active);close();if(typeof window.YDStartMode==='function')window.YDStartMode(mode)};
 })();
