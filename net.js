@@ -9,9 +9,9 @@ cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;loo
 for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(drag&&e.pointerId===drag.id){drag=null;freeAt=Date.now()+2500}});
 // signal
 let ac;const beep=vol=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const g=ac.createGain(),t=ac.currentTime;g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+.4);g.gain.linearRampToValueAtTime(0,t+.5);g.connect(ac.destination);for(const f of[405,510]){const o=ac.createOscillator();o.type='square';o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+.5)}};
-const bar=el('div','position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;display:none;gap:6px;white-space:nowrap','');
+const bar=el('div','position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;display:none;gap:6px;white-space:nowrap','');
 const online=el('button',B,'🌐 Onlayn',bar),chatB=el('button',B,'💬',bar),hornB=el('button',B,'📢',bar),micB=el('button',B,'🎤✕',bar);
-const panel=el('div','position:fixed;left:50%;top:106px;transform:translateX(-50%);z-index:51;display:none;flex-wrap:wrap;gap:6px;justify-content:center;width:300px','');
+const panel=el('div','position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:51;display:none;flex-wrap:wrap;gap:6px;justify-content:center;width:300px','');
 const log=el('div','position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:49;pointer-events:none;text-align:center;color:#fff;font:600 14px sans-serif;text-shadow:0 1px 4px #000;max-width:60%','');
 const note=s=>{const d=el('div','',s,log);if(log.children.length>4)log.firstChild.remove();setTimeout(()=>d.remove(),7000)};
 const id=Math.random().toString(36).slice(2,6),name='Mehmon '+id,others=new Map(),conns=new Set(),calls=new Map(),audios=new Map();
