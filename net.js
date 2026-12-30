@@ -1,76 +1,110 @@
-// ---- erkin kamera, signal, onlayn, chat, mikrofon
+// Online o‘yin, suhbat va kamera boshqaruvi.
 (()=>{
-// barmoq bilan atrofga qarash; qo'yib yuborilgach 2.5 s da orqaga qaytadi
-const look=window.look={a:0,h:0};let drag=null,freeAt=0;const cv=R.domElement;cv.style.touchAction='none';
-cv.addEventListener('pointerdown',e=>{if(!drag){drag={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)}});
-cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;look.a-=(e.clientX-drag.x)*.008;look.h=Math.max(-1.2,Math.min(5,look.h+(e.clientY-drag.y)*.02));drag.x=e.clientX;drag.y=e.clientY});
-for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(drag&&e.pointerId===drag.id){drag=null;freeAt=Date.now()+2500}});
-// signal
-let ac;const beep=vol=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const g=ac.createGain(),t=ac.currentTime;g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+.4);g.gain.linearRampToValueAtTime(0,t+.5);g.connect(ac.destination);for(const f of[405,510]){const o=ac.createOscillator();o.type='square';o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+.5)}};
-const $_=q=>document.querySelector(q);
-const I={home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',chat:'M4 4h16v12H9l-5 4zM8 9h8M8 12h5',mic:'M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3',micOff:'M9 6a3 3 0 016 0v5M9 10v1a3 3 0 004.500 2.600M5 11a7 7 0 0011 5.700M19 11a7 7 0 01-.600 2.800M12 18v3M4 4l16 16',horn:'M4 10v4h4l7 5V5l-7 5zM18 9a4 4 0 010 6',ppl:'M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2.500 20a6.500 6.500 0 0113 0M16 4.500a3.500 3.500 0 010 6.500M18 14.500a6.500 6.500 0 013.500 5.500'};
-const svg=k=>'<svg viewBox="0 0 24 24"><path d="'+I[k]+'"/></svg>';
-const btn=(id,label,html,top,cls='')=>{const b=document.createElement('button');b.id=id;b.className='ic '+cls;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=html;if(top)b.style.top='calc('+top+'px + env(safe-area-inset-top))';document.body.append(b);return b};
-const homeB=btn('home','Bosh sahifa',svg('home'));
-const countB=btn('count','O‘yinchilar soni',svg('ppl')+'<span>…</span>');
-const chatB=btn('chatB','Chat',svg('chat')+'<b></b>',66,'col');
-const micB=btn('micB','Mikrofon',svg('micOff'),122,'col off');
-const hornB=btn('hornB','Signal',svg('horn'),178,'col');
-for(const b of[countB,chatB,micB])b.hidden=true;
-document.body.insertAdjacentHTML('beforeend','<div id="log"></div><div id="chat" hidden><header>Umumiy chat<button type="button" id="cx" aria-label="Chatni yopish">✕</button></header><div id="msgs"></div><div id="quick"></div><form><input maxlength="120" placeholder="Xabar yozing…" autocomplete="off" enterkeyhint="send"><button>Yuborish</button></form></div>');
-const chat=$_('#chat'),inp=$_('#chat input'),msgs=$_('#msgs'),log=$_('#log');let unread=0;
-const note=s=>{const d=document.createElement('div');d.textContent=s;log.append(d);if(log.children.length>3)log.firstChild.remove();setTimeout(()=>d.remove(),5000)};
-const msg_=(s,mine)=>{const p=document.createElement('p');p.textContent=s;if(mine)p.className='me';msgs.append(p);if(msgs.children.length>60)msgs.firstChild.remove();msgs.scrollTop=1e6;if(chat.hidden&&!mine){note(s);$_('#chatB b').textContent=++unread}};
-const id=Math.random().toString(36).slice(2,6),others=new Map(),conns=new Set(),calls=new Map(),audios=new Map();
-let peer,room,stream,timer;
-const send=(m,skip)=>{for(const c of conns)if(c!==skip&&c.open)c.send(m)};
-const say=text=>{text=text.trim();if(!text)return;if(!conns.size)msg_('Hozircha chatda boshqa o‘yinchi yo‘q',false);msg_(text,true);send({t:'c',i:id,m:text})};
-const openChat=v=>{chat.hidden=!v;for(const k in keys)keys[k]=false;if(v){unread=0;$_('#chatB b').textContent='';log.innerHTML='';msgs.scrollTop=1e6}else inp.blur()};
-chatB.onclick=()=>openChat(chat.hidden);$_('#cx').onclick=()=>openChat(false);
-$_('#chat form').onsubmit=e=>{e.preventDefault();say(inp.value);inp.value=''};
-for(const n of['keydown','keyup'])chat.addEventListener(n,e=>{e.stopPropagation();if(e.key==='Escape')openChat(false)});
-for(const q of['Salom!','Orqamdan yur','Qayerdasan?','Ketdik!','Rahmat']){const b=document.createElement('button');b.textContent=q;b.onclick=()=>say(q);$_('#quick').append(b)}
-const horn=()=>{beep(.12);send({t:'h',i:id})};
-hornB.onpointerdown=e=>{e.preventDefault();horn()};
-addEventListener('keydown',e=>{if(document.getElementById('start')||e.repeat)return;if(e.code==='KeyH')horn();if(e.code==='Enter'&&room){e.preventDefault();openChat(true);inp.focus()}});
-homeB.onclick=()=>{if(peer)peer.destroy();location.reload()};
-// boshqa o'yinchilar mashinasi (soyasiz, yengil)
-const car=()=>{const keep=me.userData;me.userData={};const g=new THREE.Group();for(const o of[keep.body,...keep.wheels.map(w=>w.hub)])g.add(o.clone(true));me.userData=keep;g.traverse(o=>o.castShadow=false);S.add(g);return g};
-const got=(m,from,host)=>{if(!m||m.i===id)return;if(host)send(m,from);
- if(m.t==='c')return msg_('Mehmon '+String(m.i).slice(0,4)+': '+String(m.m).slice(0,120));
- let o=others.get(m.i);
- if(m.t==='h'){if(o&&Math.hypot(o.x-x,o.z-z)<120)beep(.06);return}
- if(![m.x,m.z,m.a].every(Number.isFinite))return;const now=performance.now();
- if(!o){if(others.size>=24)return;o={g:car(),x:m.x,z:m.z,vx:0,vz:0,at:now};o.g.position.set(m.x,0,m.z);others.set(m.i,o)}
+const make=(tag,cls,parent=document.body)=>{const e=document.createElement(tag);e.className=cls;parent.append(e);return e};
+const icons={
+ chat:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l1.5-4A8.5 8.5 0 1 1 21 11.5Z"/>',
+ mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
+ horn:'<path d="M3 10h4l9-5v14l-9-5H3zM19 9a4 4 0 0 1 0 6"/>',
+ send:'<path d="m3 11 18-8-8 18-2-8-8-2ZM11 13 21 3"/>'
+};
+const icon=(el,key)=>{el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[key]+'</svg>'};
+const button=(parent,key,label)=>{const b=make('button','yd-icon',parent);b.type='button';icon(b,key);b.title=label;b.setAttribute('aria-label',label);return b};
+const bar=make('div','yd-online-bar');bar.hidden=true;
+const status=make('span','yd-status',bar);status.setAttribute('role','status');
+const retry=make('button','yd-retry',bar);retry.type='button';retry.textContent='Qayta ulash';retry.hidden=true;
+const chatBtn=button(bar,'chat','Chatni ochish');
+const micBtn=button(bar,'mic','Mikrofonni yoqish');micBtn.setAttribute('aria-pressed','false');
+const horn=button(document.body,'horn','Signal (H)');horn.classList.add('yd-horn');horn.hidden=true;
+const feed=make('div','yd-feed');feed.setAttribute('role','log');feed.setAttribute('aria-live','polite');
+const overlay=make('div','yd-chat');overlay.hidden=true;
+const dialog=make('section','yd-chat-dialog',overlay);dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','yd-chat-title');
+const header=make('div','yd-chat-header',dialog);
+const title=make('h2','',header);title.id='yd-chat-title';title.textContent='O‘yin chati';
+const close=make('button','yd-chat-close',header);close.type='button';close.textContent='×';close.setAttribute('aria-label','Chatni yopish');
+const hint=make('p','yd-chat-hint',dialog);hint.textContent='Xabar shu onlayn o‘yindagi ishtirokchilarga yuboriladi.';
+const history=make('div','yd-history',dialog);history.setAttribute('aria-label','Xabarlar tarixi');
+const form=make('form','yd-compose',dialog);
+const input=make('input','yd-chat-input',form);input.type='text';input.maxLength=120;input.placeholder='Xabar yozing…';input.setAttribute('aria-label','Xabar matni');input.autocomplete='off';
+const sendBtn=button(form,'send','Xabar yuborish');sendBtn.type='submit';
+const id=Math.random().toString(36).slice(2,10);
+let mode=false,ready=false,host=false,peer=null,epoch=0,retryTimer=0,tick=0,stream=null,chatWas=false,chatOpen=false;
+let sound=null;
+const conns=new Set(),others=new Map(),calls=new Map(),audios=new Set(),messages=[];
+const setStatus=(s,bad=false)=>{if(status.textContent!==s)status.textContent=s;status.classList.toggle('is-error',bad);retry.hidden=!bad};
+const beep=()=>{try{sound=sound||new (window.AudioContext||window.webkitAudioContext)();sound.resume();const t=sound.currentTime,g=sound.createGain();g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);g.connect(sound.destination);for(const f of [405,510]){const o=sound.createOscillator();o.type='square';o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+.35)}}catch(_){}};
+const broadcast=(m,skip)=>{for(const c of conns)if(c!==skip&&c.open){try{c.send(m)}catch(_){}}};
+const addMessage=(who,text)=>{const m={who,text};messages.push(m);if(messages.length>50)messages.shift();
+ const line=make('div','yd-message',feed);const label=make('strong','',line);label.textContent=who;const body=make('span','',line);body.textContent=text;
+ while(feed.children.length>3)feed.firstElementChild.remove();setTimeout(()=>line.remove(),12000);
+ const row=make('div','yd-history-row',history);row.textContent=who+': '+text;while(history.children.length>50)history.firstElementChild.remove();history.scrollTop=history.scrollHeight;
+};
+const showChat=()=>{if(!mode||chatOpen)return;chatOpen=true;chatWas=on;on=false;keys={};overlay.hidden=false;document.body.classList.add('yd-typing');history.scrollTop=history.scrollHeight;input.focus()};
+const hideChat=()=>{if(!chatOpen)return;chatOpen=false;overlay.hidden=true;document.body.classList.remove('yd-typing');keys={};on=chatWas;chatBtn.focus()};
+chatBtn.onclick=showChat;close.onclick=hideChat;
+overlay.addEventListener('pointerdown',e=>{if(e.target===overlay)hideChat()});
+document.addEventListener('keydown',e=>{if(!chatOpen)return;e.stopPropagation();if(e.key==='Escape'){e.preventDefault();hideChat()}},true);
+document.addEventListener('keyup',e=>{if(chatOpen)e.stopPropagation()},true);
+form.onsubmit=e=>{e.preventDefault();const s=input.value.trim();if(!s)return;if(!ready){hint.textContent='Ulanish tugashini kuting yoki qayta ulaning.';return}
+ addMessage('Siz',s);broadcast({t:'chat',i:id,m:s});input.value='';hint.textContent='Xabar yuborildi.';input.focus()};
+const viewport=()=>{const v=window.visualViewport;document.documentElement.style.setProperty('--chat-height',(v?v.height:innerHeight)+'px');document.documentElement.style.setProperty('--chat-top',(v?v.offsetTop:0)+'px')};
+if(window.visualViewport)visualViewport.addEventListener('resize',viewport);addEventListener('resize',viewport);viewport();
+const remoteCar=()=>{const keep=me.userData;const g=new THREE.Group();for(const o of [keep.body,...keep.wheels.map(w=>w.hub)])g.add(o.clone(true));g.traverse(o=>o.castShadow=false);S.add(g);return g};
+const receive=(m,from)=>{if(!m||typeof m!=='object'||typeof m.i!=='string'||m.i===id||m.i.length>32)return;
+ if(m.t==='chat'){if(typeof m.m!=='string')return;const s=m.m.trim().slice(0,120);if(!s)return;if(host)broadcast({t:'chat',i:m.i,m:s},from);addMessage('O‘yinchi',s);return}
+ if(m.t==='horn'){if(host)broadcast(m,from);const o=others.get(m.i);if(o&&Math.hypot(o.x-x,o.z-z)<120)beep();return}
+ if(m.t!=='state'||![m.x,m.z,m.a].every(Number.isFinite))return;
+ if(host)broadcast(m,from);
+ const now=performance.now();let o=others.get(m.i);
+ if(!o){if(others.size>=24)return;o={g:remoteCar(),x:m.x,z:m.z,a:m.a,vx:0,vz:0,at:now};o.g.position.set(m.x,0,m.z);others.set(m.i,o)}
  else{const dt=Math.max(.05,(now-o.at)/1000);o.vx=(m.x-o.x)/dt;o.vz=(m.z-o.z)/dt}
- Object.assign(o,{x:m.x,z:m.z,a:m.a,p:m.p,at:now})};
+ Object.assign(o,{x:m.x,z:m.z,a:m.a,at:now});
+};
+const micOff=()=>{for(const c of calls.values())try{c.close()}catch(_){}calls.clear();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;micBtn.setAttribute('aria-pressed','false');micBtn.title='Mikrofonni yoqish';micBtn.setAttribute('aria-label',micBtn.title)};
+const ring=()=>{if(!stream||!peer||!peer.open)return;for(const p of peerIds){if(calls.has(p))continue;try{const c=peer.call(p,stream);if(c){calls.set(p,c);c.on('close',()=>calls.delete(p));c.on('error',()=>calls.delete(p))}}catch(_){}}};
+const peerIds=new Set();
+const hear=p=>p.on('call',c=>{if(!stream){c.close();return}c.answer(stream);c.on('stream',s=>{const a=new Audio();a.srcObject=s;audios.add(a);a.play().catch(()=>{});c.on('close',()=>{a.pause();a.srcObject=null;audios.delete(a)})})});
+micBtn.onclick=async()=>{if(stream){micOff();return}if(!ready){setStatus('Ulanish kutilmoqda');return}
+ try{if(!navigator.mediaDevices?.getUserMedia)throw Error();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});micBtn.setAttribute('aria-pressed','true');micBtn.title='Mikrofonni o‘chirish';micBtn.setAttribute('aria-label',micBtn.title);ring()}catch(_){setStatus('Mikrofonga ruxsat berilmadi',true)}};
+const cleanup=()=>{epoch++;ready=false;clearInterval(tick);tick=0;clearTimeout(retryTimer);micOff();
+ for(const c of conns)try{c.close()}catch(_){}conns.clear();peerIds.clear();
+ if(peer){try{peer.destroy()}catch(_){}peer=null}
+ for(const a of audios){a.pause();a.srcObject=null}audios.clear();
+ for(const o of others.values())S.remove(o.g);others.clear();
+};
+const schedule=(s)=>{cleanup();if(!mode)return;setStatus(s,true);retryTimer=setTimeout(connect,3500+Math.random()*2000)};
+const wire=(c,isHost,g)=>{c.on('open',()=>{if(g!==epoch)return;c._hostLink=!isHost;conns.add(c);peerIds.add(c.peer);if(!isHost)activate();ring()});
+ c.on('data',m=>{if(g===epoch)receive(m,c)});
+ c.on('close',()=>{conns.delete(c);peerIds.delete(c.peer);if(g!==epoch)return;if(!isHost)schedule('Qayta ulanmoqda…');else if(ready)setStatus('Onlayn · '+(conns.size+1)+' kishi')});
+ c.on('error',()=>{if(g===epoch&&!isHost)schedule('Ulanish uzildi')});
+};
+const activate=()=>{ready=true;setStatus('Onlayn');clearInterval(tick);tick=setInterval(()=>{
+ broadcast({t:'state',i:id,x:+x.toFixed(2),z:+z.toFixed(2),a:+a.toFixed(3)});
+ setStatus('Onlayn · '+(host?conns.size+1:others.size+1)+' kishi');
+},100)};
+const connect=()=>{cleanup();if(!mode)return;const g=epoch;host=true;setStatus('Ulanmoqda…');
+ const fail=()=>{if(g===epoch)schedule('Ulanib bo‘lmadi')};
+ const setup=(p,isHost)=>{peer=p;hear(p);
+  p.on('connection',c=>{if(g!==epoch){c.close();return}if(isHost)wire(c,true,g);else c.close()});
+  p.on('open',()=>{if(g!==epoch)return;if(isHost)activate();else{const c=p.connect('yunusobod-drive-shared-v2',{reliable:true});wire(c,false,g);setTimeout(()=>{if(g===epoch&&!ready)fail()},12000)}});
+  p.on('error',e=>{if(g!==epoch)return;if(isHost&&e.type==='unavailable-id'){
+    p.destroy();host=false;try{setup(new Peer(),false)}catch(_){fail()}
+   }else fail()});
+  p.on('disconnected',()=>{if(g!==epoch)return;try{if(!p.destroyed)p.reconnect()}catch(_){}setTimeout(()=>{if(g===epoch&&p.disconnected)fail()},8000)});
+ };
+ try{setup(new Peer('yunusobod-drive-shared-v2'),true)}catch(_){fail()}
+};
+const loadPeer=()=>new Promise((resolve,reject)=>{if(window.Peer)return resolve();const s=document.createElement('script');s.src='vendor/peerjs.min.js';s.onload=()=>window.Peer?resolve():reject();s.onerror=reject;document.head.append(s)});
+window.startOnline=()=>{if(mode)return;mode=true;bar.hidden=false;setStatus('Ulanmoqda…');loadPeer().then(()=>{if(mode)connect()}).catch(()=>setStatus('Internetni tekshiring',true))};
+retry.onclick=()=>{if(window.Peer)connect();else{mode=false;window.startOnline()}};
+let hornUntil=0;const honk=()=>{const t=performance.now();if(t<hornUntil)return;hornUntil=t+400;beep();if(ready)broadcast({t:'horn',i:id})};
+horn.onclick=honk;addEventListener('keydown',e=>{if(on&&!chatOpen&&e.code==='KeyH'&&!e.repeat)honk()});
+document.getElementById('go').addEventListener('click',()=>{horn.hidden=false});
+addEventListener('pagehide',()=>{mode=false;cleanup()});
 let last=performance.now();
 (function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
- if(!drag&&Date.now()>freeAt){const k=Math.max(0,1-dt*3);look.a=Math.atan2(Math.sin(look.a),Math.cos(look.a))*k;look.h*=k}
  for(const [i,o] of others){const age=(now-o.at)/1000;if(age>5){S.remove(o.g);others.delete(i);continue}
-  const p=o.g.position,lead=Math.min(age,.25),k=1-Math.exp(-dt*12),tx=o.x+o.vx*lead,tz=o.z+o.vz*lead;
-  if(Math.hypot(tx-p.x,tz-p.z)>30)p.set(tx,0,tz);else{p.x+=(tx-p.x)*k;p.z+=(tz-p.z)*k}
-  o.g.rotation.y+=Math.atan2(Math.sin(o.a-o.g.rotation.y),Math.cos(o.a-o.g.rotation.y))*k}
- requestAnimationFrame(frame)})(last);
-// mikrofon: har bir o'yinchiga to'g'ridan-to'g'ri ovoz
-const mic_=v=>{micB.innerHTML=svg(v?'mic':'micOff');micB.classList.toggle('on',v);micB.classList.toggle('off',!v)};
-const ring=()=>{if(!stream||!peer||!peer.open)return;for(const o of others.values())if(o.p&&!calls.has(o.p)){const c=peer.call(o.p,stream);if(c){calls.set(o.p,c);c.on('close',()=>calls.delete(o.p))}}};
-const micOff=()=>{for(const c of calls.values())c.close();calls.clear();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;mic_(false)};
-micB.onclick=async()=>{if(!room)return;if(stream)return micOff();
- try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});mic_(true);ring()}catch(e){note('Mikrofonga ruxsat berilmadi')}};
-const hear=p=>p.on('call',c=>{c.answer();c.on('stream',s=>{let a=audios.get(c.peer);if(!a){a=new Audio();audios.set(c.peer,a)}a.srcObject=s;a.play().catch(()=>addEventListener('pointerdown',()=>a.play(),{once:true}))})});
-const wire=(c,host)=>{c.on('open',()=>conns.add(c));c.on('data',m=>got(m,c,host));c.on('close',()=>conns.delete(c))};
-const count=s=>{$_('#count span').textContent=s};
-// hamma bitta umumiy xonaga kiradi: birinchi kirgan mezbon bo'ladi
-let again,n=0;const retry=()=>{count('…');clearTimeout(again);clearInterval(timer);again=setTimeout(()=>{if(peer)peer.destroy();join()},1500+Math.random()*2500)};
-const start=()=>{clearInterval(timer);count('1');timer=setInterval(()=>{if(conns.size)send({t:'s',i:id,p:peer.id,x:+x.toFixed(2),z:+z.toFixed(2),a:+a.toFixed(3)});if(++n%12===0){count(others.size+1);ring()}},90)};
-function join(){const hid='yunusobod-drive-hamma';conns.clear();calls.clear();count('…');
- peer=new Peer(hid);hear(peer);peer.on('connection',c=>wire(c,true));peer.on('open',start);
- peer.on('error',e=>{if(e.type==='peer-unavailable')return;if(e.type!=='unavailable-id')return retry();
-  peer.destroy();const p=peer=new Peer();hear(p);p.on('error',e=>{if(e.type!=='peer-unavailable'||!conns.size)retry()});
-  p.on('open',()=>{const c=p.connect(hid);wire(c);c.on('open',start);c.on('close',retry)})})}
-const enter=()=>{const g=document.getElementById('go');if(g)g.click()};
-$_('#mOff').onclick=enter;
-$_('#mOn').onclick=()=>{if(typeof Peer==='undefined')return alert('Online uchun internet kerak');room='hamma';for(const b of[countB,chatB,micB])b.hidden=false;enter();join()};
-$_('#mSet').onclick=()=>document.getElementById('gear').click();
+ const p=o.g.position,k=1-Math.exp(-dt*12),lead=Math.min(age,.25),tx=o.x+o.vx*lead,tz=o.z+o.vz*lead;
+ if(Math.hypot(tx-p.x,tz-p.z)>30)p.set(tx,0,tz);else{p.x+=(tx-p.x)*k;p.z+=(tz-p.z)*k}
+ o.g.rotation.y+=Math.atan2(Math.sin(o.a-o.g.rotation.y),Math.cos(o.a-o.g.rotation.y))*k;
+ }requestAnimationFrame(frame)})(last);
 })();
