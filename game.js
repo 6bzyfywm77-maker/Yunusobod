@@ -189,7 +189,7 @@ for(const [n,sx,zc] of[['KLASSE A1',-1,-6],['KLASSE B1',1,-6],['BIBLIOTHEK',-1,6
   for(const x of[5,7,8.8])for(const z of[-2.6,0,2.6]){ib(.7,.08,1.2,0xc9995f,sx*x,.75,zc+z,1);ib(.1,.75,1,0x444444,sx*x,.37,zc+z);ib(.45,.45,.45,0x2d5aa0,sx*(x-.7),.23,zc+z)}}
  else if(n[0]==='B'){for(const z of[2,6,10])for(let y=.5;y<2.8;y+=.7){ib(.5,.08,3,0x6b4226,-11.6,y-.3,z);for(let k=-1.3;k<1.4;k+=.22)ib(.35,.45,.16,[0xb03a2e,0x2e6fb0,0xd4a017,0x2f7d4f][Math.abs(Math.round(k*9+y*5))%4],-11.6,y,z+k)}ib(2,.1,3,0xc9995f,-7,.75,6,1)}
  else{ib(1.4,.1,5,0x8a5a36,8,.75,6,1);for(const z of[4.5,6,7.5])for(const x of[6.8,9.2])ib(.5,.5,.5,0x7a2e2e,x,.25,z);ib(2,1,.8,0x555555,10.5,.5,11,1)}}
-const tip=document.createElement('div');tip.className='box';tip.style.cssText='left:50%;bottom:24px;transform:translateX(-50%);white-space:nowrap';tip.hidden=true;document.body.appendChild(tip);tip.style.cursor='pointer';tip.style.zIndex=7;tip.onclick=()=>doorE();
+const tip=document.createElement('div');tip.className='box';tip.style.cssText='left:50%;top:56px;bottom:auto;transform:translateX(-50%);white-space:nowrap';tip.hidden=true;document.body.appendChild(tip);tip.style.cursor='pointer';tip.style.zIndex=7;tip.onclick=()=>doorE();
 let inside=false,ix=0,iz=10,ia=Math.PI;
 const atDoor=()=>inside?Math.hypot(ix,iz-11.5)<2.5:Math.hypot((foot?hx:x)-SCH.door[0],(foot?hz:z)-SCH.door[1])<(foot?4:9)&&(foot||Math.abs(v)<8);
 function doorE(){if(!on||!atDoor())return false;
@@ -538,6 +538,7 @@ let last=performance.now();
 const cfg={cam:1,sens:1,ps:1,hd:1,snd:1,map:1,pn:1,nm:1,rg:1,ao:1,sky:1,sh:1,pr:1,pt:1,sss:1,vl:1,mb:1,cg:1};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('yd-set')||'{}'))}catch(e){}
 const phone=matchMedia('(pointer:coarse)').matches;if(cfg.v!==2){cfg.v=2;cfg.sens=1;cfg.q=phone?0:1}
+cfg.sens=1.3;cfg.q=0;cfg.cam=1; // har kirishda: rul yuqori, grafika tez, kamera o‘rta
 function quality(){Object.assign(cfg,{ps:1,pn:1,nm:1,rg:1,ao:1,sky:1,pt:1,sss:1,cg:1},{hd:cfg.q?1:0,sh:phone?0:1,pr:0,vl:0,mb:0})}
 quality();
 
@@ -573,7 +574,6 @@ function apply(){applyFx();document.documentElement.style.setProperty('--ps',cfg
   b.onclick=()=>{cfg[key]=vals[(vals.indexOf(cfg[key])+1)%vals.length];if(key==='q')quality();txt();apply()};txt();box.append(b)};
  const act=(label,fn,id)=>{const b=document.createElement('button');b.textContent=label;b.className='act';b.onclick=fn;if(id)b.id=id;box.append(b)};
  const close=()=>{$('set').hidden=true;on=was};
- opt('Rul sezgirligi','sens',[1,1.3,.75],['o‘rta','yuqori','past']);
  opt('Grafika','q',[0,1],['tez','chiroyli']);
  opt('Kamera','cam',[1,1.4,.8],['o‘rta','uzoq','yaqin']);
  opt('Ovoz','snd',[1,0],['yoniq','o‘chiq']);
