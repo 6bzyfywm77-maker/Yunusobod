@@ -1,19 +1,20 @@
 # Yunusobod Drive
 
-Toshkent uslubidagi shaharda 3D haydash o‘yini (Three.js).
+Toshkent uslubidagi 3D haydash o‘yini.
 
-## Fayllar
+## Ishga tushirish
 
-- `index.html` — sahifa
-- `style.css` — ko‘rinish
-- `game.js` — o‘yin kodi
-- `data.js` — xarita, mashina modeli va rasmlar
+Arxivni oching va `index.html` faylini brauzerda oching. WebGL yoqilgan bo‘lishi kerak. GitHub Pages uchun barcha fayl va papkalarni repozitoriy ildiziga yuklang.
 
-Internet kerak (Three.js CDN’dan yuklanadi).
+## Rejimlar
 
-## GitHub Pages
+- Offline tugmasi yakka o‘yinni boshlaydi. 3D kutubxona arxiv ichida. Oflayn o‘yin uchun internet talab qilinmaydi.
+- Online tugmasi nom so‘ramasdan umumiy xonaga ulanadi. Ulanish uchun internet va PeerJS signal xizmati kerak. Ayrim tarmoqlarda WebRTC ulanishi cheklanishi mumkin.
+- Chat tugmasi xabar yozish oynasini ochadi. Xabarlar 120 belgigacha qabul qilinadi.
+- Sozlamalardan bosh sahifaga qaytish mumkin.
 
-1. Barcha fayllarni repozitoriya ildiziga yuklang.
-2. Settings → Pages → Deploy from a branch → `main`, `/ (root)`.
+## Boshqaruv
 
-Xarita: © OpenStreetMap contributors (ODbL).
+Kompyuterda W/S — gaz va orqa, A/D — rul, Shift — nitro, Space — qo‘l tormozi, F — piyoda yoki mashinaga qaytish, E — eshik yoki fara, H — signal, M — xarita. Telefonda ekrandagi tugmalardan foydalaning.
+
+Xarita ma’lumotlari © OpenStreetMap contributors (ODbL). Three.js va PeerJS litsenziyalari `vendor` papkasida.
