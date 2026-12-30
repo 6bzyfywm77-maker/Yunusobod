@@ -35,6 +35,15 @@ function facade(kind){const c=canvas(512,512,()=>{}),g=c.getContext('2d'),t=text
   g.fillStyle='#b6afa4';g.fillRect(x-13,y+h+5,w+26,7);
   if(kind){g.fillStyle='#aaa8a1';g.fillRect(x-13,222,w+26,5)}
  }
+ if(kind!==2){
+  // Fine plaster variation, floor seams, deep window reveals and sun-faded sill edges.
+  for(let y=18;y<245;y+=58){g.fillStyle='rgba(65,57,48,.10)';g.fillRect(0,y,256,2);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,y+2,256,2)}
+  for(let x=8;x<256;x+=64){g.fillStyle='rgba(55,48,42,.08)';g.fillRect(x,8,2,232)}
+  for(let i=0;i<420;i++){const x=rand()*256,y=rand()*256,a=.018+rand()*.035;g.fillStyle=`rgba(55,48,40,${a})`;g.fillRect(x,y,1+rand()*3,1+rand()*5)}
+  // A narrow balcony rail and projecting concrete sill add real depth cues.
+  g.fillStyle='#a9a69e';g.fillRect(42,211,172,7);g.fillStyle='#3b4144';g.fillRect(44,199,168,3);g.fillRect(44,199,3,13);g.fillRect(209,199,3,13);
+  g.fillStyle='#d4d0c7';for(let x=52;x<210;x+=13)g.fillRect(x,199,2,12);
+ }
  t.needsUpdate=true}
  paint();if(!plaster.complete)plaster.addEventListener('load',paint,{once:true});return t}
 const walls=[0,1,2].map(k=>new THREE.MeshStandardMaterial({map:facade(k),vertexColors:true,roughness:.88,side:THREE.DoubleSide}));
