@@ -166,3 +166,30 @@ body:has(#start) :is(.ic,#chat,#log){display:none!important}
 .garage-panel .garage-confirm{min-height:46px}
 @media(max-width:480px){.garage-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:420px) and (orientation:landscape){.garage-panel{gap:7px;padding:10px}.garage-view{height:25dvh;min-height:70px}.garage-panel button{padding:7px 10px}}
+
+/* Katta, alohida avtomobil tanlash sahifasi */
+#garage{padding:0;background:#0b1625;backdrop-filter:none;touch-action:pan-y}
+#garage .garage-panel{width:100%;height:100%;max-height:none;border:0;border-radius:0;padding:clamp(14px,3vw,42px);display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,28%);grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(10px,2vw,24px);background:radial-gradient(ellipse at 30% 20%,#243e5c,#0b1625 70%);box-shadow:none}
+.garage-panel header{grid-column:1/-1}
+.garage-panel h2{font-size:clamp(26px,4vw,54px)}
+.garage-view{grid-column:1;grid-row:2/4;height:100%;min-height:0;border:1px solid #ffffff20;background:radial-gradient(ellipse at 50% 75%,#496480,#18283e 60%,#111d2d)}
+.garage-options{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.garage-options button{text-align:left;min-height:52px;font-size:clamp(16px,1.5vw,22px)}
+.garage-status{grid-column:2;grid-row:3;align-self:start;color:#a8c8ed;font:600 14px system-ui}
+.garage-panel .garage-confirm{grid-column:2;grid-row:3;align-self:end;min-height:52px}
+.garage-confirm:disabled{opacity:.5;cursor:wait}
+.garage-credits{grid-column:1/-1;color:#a9bed7;font:500 12px/1.4 system-ui}
+.garage-credits a{color:#92c8ff}
+@media(max-width:700px) and (orientation:portrait){
+ #garage .garage-panel{display:flex;flex-direction:column;gap:12px;overflow:auto;padding:14px}
+ .garage-view{height:38dvh;min-height:140px;flex:1 0 auto}
+ .garage-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .garage-options button{min-height:44px;text-align:center}
+ .garage-panel .garage-confirm{align-self:stretch}
+}
+@media(max-height:420px) and (orientation:landscape){
+ #garage .garage-panel{padding:10px 16px;gap:8px}
+ .garage-options{gap:5px}.garage-options button{min-height:32px;padding:5px 10px}
+ .garage-panel h2{font-size:22px}.garage-panel .garage-confirm{min-height:36px}
+ .garage-credits{font-size:10px}
+}
