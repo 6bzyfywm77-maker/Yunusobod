@@ -28,8 +28,8 @@ function advance(s,u,input,dt,index=0){
  if(speed<3&&!braking&&gas!==0)rpmTarget=Math.max(rpmTarget,850+Math.abs(gas)*1400*(1-speed/3));
  s.rpm=approach(s.rpm||850,clamp(rpmTarget,850,6500),12,dt);
  // Steering rack rate and speed-sensitive steering assistance.
- const maxSteer=.58/(1+speed*speed/1500),target=turn*maxSteer;
- s.delta=approach(s.delta,target,12,dt);
+ const maxSteer=.62/(1+speed*speed/220),target=turn*maxSteer;
+ s.delta=approach(s.delta,target,10,dt);
  const driven=!braking&&Math.abs(gas)>0&&(speed<.25||gas*sign>0);
  const direction=s.reverse?-1:1;
  const curve=clamp(1-.32*Math.pow((s.rpm-3300)/3600,2),.45,1);
@@ -43,8 +43,8 @@ function advance(s,u,input,dt,index=0){
  const transfer=clamp((s.accel||0)*p.mass*p.height/L,-p.mass*g*.22,p.mass*g*.22);
  const frontLoad=p.mass*g*p.lr/L-transfer,rearLoad=p.mass*g*p.lf/L+transfer;
  const driveFront=force*.52,driveRear=force*.48;
- const fxF=clamp(driveFront-(brakeForce*.58)*sign,-mu*frontLoad,mu*frontLoad);
- const fxR=clamp(driveRear-(brakeForce*.42+handForce)*sign,-mu*rearLoad,mu*rearLoad);
+ const fxF=clamp(driveFront-(brakeForce*.70)*sign,-mu*frontLoad,mu*frontLoad);
+ const fxR=clamp(driveRear-(brakeForce*.30+handForce)*sign,-mu*rearLoad,mu*rearLoad);
  // Arcade assist: throttle and braking must not remove most of the steering authority.
  const frontGrip=Math.max(mu*frontLoad*.76,Math.sqrt(Math.max(0,(mu*frontLoad)**2-fxF*fxF)));
  const rearLimit=mu*rearLoad*(hand?.38:1);
