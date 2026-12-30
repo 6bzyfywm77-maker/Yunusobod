@@ -3,7 +3,7 @@
 'use strict';
 const profiles=[
  {name:'Malibu 2',mass:1580,lf:1.18,lr:1.67,track:1.58,height:.53,iz:2650,radius:.316,power:180000,torque:350,gears:[4.49,2.61,1.91,1.45,1,0.75],final:3.17,max:62},
- {name:'Nexia 2',mass:1050,lf:.99,lr:1.49,track:1.40,height:.50,iz:1430,radius:.295,power:79e3,torque:141,gears:[3.55,1.95,1.28,.97,.76],final:3.89,max:45}
+ {name:'Nexia 2',mass:1050,lf:.99,lr:1.49,track:1.40,height:.50,iz:1430,radius:.295,power:79e3,torque:141,gears:[3.55,1.95,1.28,.97,.76],final:3.89,max:45},
  {name:'Cobalt',mass:1120,lf:1.08,lr:1.64,track:1.48,height:.51,iz:1650,radius:.318,power:78e3,torque:141,gears:[3.82,2.05,1.30,.95,.76],final:3.94,max:48},
 ];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
