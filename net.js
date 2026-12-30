@@ -70,7 +70,9 @@ function join(){const hid='yunusobod-drive-hamma';conns.clear();calls.clear();co
   peer.destroy();const p=peer=new Peer();hear(p);p.on('error',e=>{if(e.type!=='peer-unavailable'||!conns.size)retry()});
   p.on('open',()=>{const c=p.connect(hid);wire(c);c.on('open',start);c.on('close',retry)})})}
 const enter=()=>{const g=document.getElementById('go');if(g)g.click()};
-$_('#mOff').onclick=enter;
-$_('#mOn').onclick=()=>{if(typeof Peer==='undefined')return alert('Online uchun internet kerak');room='hamma';for(const b of[countB,chatB,micB])b.hidden=false;enter();join()};
+const startMode=mode=>{if(mode==='online'){if(typeof Peer==='undefined')return alert('Online uchun internet kerak');room='hamma';for(const b of[countB,chatB,micB])b.hidden=false;enter();join();return}room=null;for(const b of[countB,chatB,micB])b.hidden=true;enter()};
+window.YDStartMode=startMode;
+$_('#mOff').onclick=()=>window.YDOpenGarage?window.YDOpenGarage('offline'):startMode('offline');
+$_('#mOn').onclick=()=>{if(typeof Peer==='undefined')return alert('Online uchun internet kerak');if(window.YDOpenGarage)window.YDOpenGarage('online');else startMode('online')};
 $_('#mSet').onclick=()=>document.getElementById('gear').click();
 })();
