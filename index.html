@@ -5,6 +5,20 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000}
 iframe{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;border:0}
+#load{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#05080f;color:#fff;font:800 24px system-ui,sans-serif;letter-spacing:.06em;transition:opacity .4s}
+#load i{width:56px;height:56px;border-radius:50%;border:5px solid #ffffff22;border-top-color:#2f8cff;animation:spin .9s linear infinite}
+#load small{font:500 14px system-ui,sans-serif;opacity:.7;letter-spacing:0}
+#load.done{opacity:0;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* telefon tik turganda (burish qulflangan bo‘lsa ham) o‘yin yotiq chiziladi */
+@media (orientation:portrait) and (pointer:coarse){
+iframe,#load{left:100vw;top:env(safe-area-inset-top,0px);width:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:100vw;transform-origin:0 0;transform:rotate(90deg)}}
 </style></head><body>
-<iframe src="game.html?v=20" allow="microphone; autoplay; fullscreen" title="Yunusobod Drive"></iframe>
+<div id="load" role="status"><i></i>YUNUSOBOD DRIVE<small>Yuklanmoqda…</small></div>
+<iframe src="game.html?v=18" allow="microphone; autoplay; fullscreen" title="Yunusobod Drive"></iframe>
+<script>
+(()=>{const f=document.querySelector('iframe'),l=document.getElementById('load'),done=()=>l.classList.add('done');
+f.addEventListener('load',()=>setTimeout(done,800));
+setTimeout(()=>{if(!l.classList.contains('done'))l.querySelector('small').textContent='Internet sekin, biroz kuting…'},15000);})();
+</script>
 </body></html>

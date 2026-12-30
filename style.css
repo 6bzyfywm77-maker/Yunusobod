@@ -131,3 +131,16 @@ body:has(#start) :is(.ic,#chat,#log){display:none!important}
 #chat form button{background:#1677ff}
 #log{position:fixed;z-index:24;left:50%;top:calc(70px + env(safe-area-inset-top));translate:-50% 0;width:min(440px,70vw);pointer-events:none;text-align:center}
 #log div{display:inline-block;margin:3px;padding:8px 14px;border-radius:14px;background:#0b1424dd;font:700 16px system-ui}
+
+/* ---- v18: bitta tekis qator, ustma-ust tushmaydi */
+.ic,#gear#gear{width:44px;height:44px;border-radius:14px;top:calc(10px + env(safe-area-inset-top))}
+#gear#gear{right:calc(10px + env(safe-area-inset-right))}
+#home{right:calc(60px + env(safe-area-inset-right))}
+#hornB{right:calc(110px + env(safe-area-inset-right))}
+#micB{right:calc(160px + env(safe-area-inset-right))}
+#chatB{right:calc(210px + env(safe-area-inset-right))}
+#count{right:calc(260px + env(safe-area-inset-right));width:auto;padding:0 10px}
+.pad{font:700 28px system-ui}
+#task{top:64px}
+#log{top:calc(104px + env(safe-area-inset-top))}
+@media(pointer:coarse){#hud#hud{top:calc(10px + env(safe-area-inset-top));bottom:auto;left:calc(clamp(110px,30vmin,180px) + 24px);translate:none;width:auto;padding:0;text-align:left;font-size:11px;white-space:nowrap}#hud .spd{font-size:28px}}

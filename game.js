@@ -198,7 +198,7 @@ function doorE(){if(!on||!atDoor())return false;
  if(!inside){if(!foot){hx=x+Math.cos(a)*2.2;hz=z-Math.sin(a)*2.2;v=0;foot=true}inside=true;ix=0;iz=10;ia=Math.PI;full=false;hero.visible=true}
  else{inside=false;[hx,hz]=SCH.door;ha=SCH.ry;hero.position.set(hx,0,hz)}
  for(const id of['hud','map','street','task'])$(id).style.display=inside?'none':'';return true}
-function walkIn(d){const k=c=>keys[c]?1:0,gas=(k('KeyW')|k('ArrowUp'))-(k('KeyS')|k('ArrowDown'));ia+=(keys.ax||((k('KeyA')|k('ArrowLeft'))-(k('KeyD')|k('ArrowRight'))))*2.4*d;
+function walkIn(d){const k=c=>keys[c]?1:0,gas=(k('KeyW')|k('ArrowUp'))-(k('KeyS')|k('ArrowDown'));ia+=((k('KeyA')|k('ArrowLeft'))-(k('KeyD')|k('ArrowRight')))*2.4*d;
  const free=(px,pz)=>!walls.some(w=>px>w[0]-.3&&px<w[2]+.3&&pz>w[1]-.3&&pz<w[3]+.3),m=gas*(keys.ShiftLeft||keys.ShiftRight?6:3.5)*d,nx=ix+Math.sin(ia)*m,nz=iz+Math.cos(ia)*m;
  if(free(nx,iz))ix=nx;if(free(ix,nz))iz=nz;
  IC.position.set(ix,1.65,iz);IC.lookAt(ix+Math.sin(ia),1.6,iz+Math.cos(ia))}
@@ -439,16 +439,16 @@ const flames=[-1,1].map(s=>{const f=new THREE.Mesh(new THREE.ConeGeometry(.11,1.
 const lamp2=new THREE.SpotLight(0xfff1d0,0,70,.55,.6,1);lamp2.position.set(0,1,2.2);lamp2.target.position.set(0,0,14);me.add(lamp2,lamp2.target);
 $('go').addEventListener('click',()=>{try{ac=new AudioContext();osc=ac.createOscillator();osc.type='sawtooth';const lp=ac.createBiquadFilter();lp.frequency.value=420;vol=ac.createGain();vol.gain.value=0;osc.connect(lp).connect(vol).connect(ac.destination);osc.start()}catch(e){}});
 if('ontouchstart' in window){const B_='calc(22px + env(safe-area-inset-bottom))',up='calc(22px + env(safe-area-inset-bottom) + clamp(78px,23vmin,104px))';
- const pad=(l,css,down,rel,cls)=>{const b=document.createElement('button');b.textContent=l;b.className='pad'+(cls||'');b.style.cssText=css;
+ const pad=(l,css,down,rel,cls)=>{const b=document.createElement('button');b.innerHTML=l;b.className='pad'+(cls||'');b.style.cssText=css;
   b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down()};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>rel&&rel();b.oncontextmenu=e=>e.preventDefault();document.body.append(b)};
  const hold=(c,l,css)=>pad(l,css,()=>keys[c]=true,()=>keys[c]=false);
- const sp_=document.createElement('div'),kn=document.createElement('div');sp_.id='steer';sp_.setAttribute('aria-label','Rul boshqaruvi');kn.textContent='◀ ▶';sp_.append(kn);document.body.append(sp_);
+ const sp_=document.createElement('div'),kn=document.createElement('div');sp_.id='steer';kn.textContent='◀  ▶';sp_.append(kn);document.body.append(sp_);
  let sid=null,sx=0;const R_=58,set_=dx=>{const u=Math.max(-1,Math.min(1,dx/R_));keys.ax=-Math.sign(u)*Math.pow(Math.abs(u),1.35);kn.style.transform='translateX('+u*R_+'px)'};
  sp_.onpointerdown=e=>{e.preventDefault();sid=e.pointerId;sx=e.clientX;sp_.setPointerCapture(sid);set_(0)};
  sp_.onpointermove=e=>{if(e.pointerId===sid)set_(e.clientX-sx)};
  sp_.onpointerup=sp_.onpointercancel=sp_.onlostpointercapture=e=>{if(e.pointerId!==sid)return;sid=null;keys.ax=0;kn.style.transform='none'};
  sp_.oncontextmenu=e=>e.preventDefault();addEventListener('blur',()=>{sid=null;kn.style.transform='none'});
- hold('KeyW','Gaz','right:14px;bottom:'+up);hold('KeyS','Orqa','right:14px;bottom:'+B_);}
+ hold('KeyW','▲','right:14px;bottom:'+up);hold('KeyS','▼','right:14px;bottom:'+B_);}
 let steer=0,camA=null;const car_={gear:1,rpm:900,shift:0,delta:0,lat:0,shake:0};
 function step(d){
  if(inside){walkIn(d);return}
