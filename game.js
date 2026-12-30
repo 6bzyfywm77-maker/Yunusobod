@@ -22,12 +22,13 @@ const walk=[],big=[],thin=[],line=[],cell=new Map(),major=[];
 function quad(arr,x1,z1,x2,z2,w,y){const l=Math.hypot(x2-x1,z2-z1)||1,px=(z2-z1)/l*w/2,pz=-(x2-x1)/l*w/2;arr.push(x1+px,y,z1+pz,x2+px,y,z2+pz,x1-px,y,z1-pz,x2+px,y,z2+pz,x2-px,y,z2-pz,x1-px,y,z1-pz)}
 for(const [w,n,p] of roads){
  if(w>=13&&p.length>8)major.push(p);
+ const rw=w*1.5;
  for(let i=0;i+3<p.length;i+=2){
-  const x1=p[i],z1=p[i+1],x2=p[i+2],z2=p[i+3],l=Math.hypot(x2-x1,z2-z1),ux=(x2-x1)/(l||1)*w/3,uz=(z2-z1)/(l||1)*w/3;
-  if(w>=8)quad(walk,x1-ux,z1-uz,x2+ux,z2+uz,w+6,.02);
-  quad(w>=8?big:thin,x1-ux,z1-uz,x2+ux,z2+uz,w,w>=8?.06+w/1000:.04);
+  const x1=p[i],z1=p[i+1],x2=p[i+2],z2=p[i+3],l=Math.hypot(x2-x1,z2-z1),ux=(x2-x1)/(l||1)*rw/3,uz=(z2-z1)/(l||1)*rw/3;
+  if(w>=8)quad(walk,x1-ux,z1-uz,x2+ux,z2+uz,rw+6,.02);
+  quad(w>=8?big:thin,x1-ux,z1-uz,x2+ux,z2+uz,rw,w>=8?.06+rw/1000:.04);
   if(w>=10)for(let t=0;t+4<l;t+=12){const f=t/l,g=(t+4)/l;quad(line,x1+(x2-x1)*f,z1+(z2-z1)*f,x1+(x2-x1)*g,z1+(z2-z1)*g,.3,.12)}
-  const s=[x1,z1,x2,z2,w,n];
+  const s=[x1,z1,x2,z2,rw,n];
   for(let cx=Math.floor((Math.min(x1,x2)-20)/50);cx<=Math.floor((Math.max(x1,x2)+20)/50);cx++)for(let cz=Math.floor((Math.min(z1,z2)-20)/50);cz<=Math.floor((Math.max(z1,z2)+20)/50);cz++){const k=cx+','+cz;cell.has(k)?cell.get(k).push(s):cell.set(k,[s])}
  }
 }
