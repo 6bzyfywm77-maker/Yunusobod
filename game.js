@@ -9,8 +9,8 @@ function viewH(){const v=window.visualViewport;return v&&v.scale<1.01?Math.round
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('start').textContent='3D kutubxona yuklanmadi. Internetni tekshirib, sahifani yangilang.';throw 0}
 const [names,roads]=GAME_DATA.map;
-const R=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
-R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.setSize(innerWidth,viewH());document.body.prepend(R.domElement);
+const R=new THREE.WebGLRenderer({antialias:false,logarithmicDepthBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,1.25));R.setSize(innerWidth,viewH());document.body.prepend(R.domElement);
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const S=new THREE.Scene();const sk=document.createElement('canvas');sk.width=2;sk.height=256;{const g=sk.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3f7fc4');gr.addColorStop(.55,'#cfe4f2');g.fillStyle=gr;g.fillRect(0,0,2,256)}S.background=new THREE.CanvasTexture(sk);S.fog=new THREE.Fog(0xcfe4f2,220,750);
 const C=new THREE.PerspectiveCamera(65,innerWidth/viewH(),.5,900);
@@ -213,7 +213,7 @@ const chunks=[];
 for(const [k,c] of lots){const g=new THREE.Group(),[cx,cz]=k.split(',').map(Number);
  for(const [type,list] of c){const m=new THREE.InstancedMesh(type.geo,type.mat,list.length);list.forEach((q,i)=>{dummy.position.set(q[0],type===crown?4.4:type.h/2,q[1]);dummy.rotation.y=q[2];dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)});m.frustumCulled=false;m.castShadow=type!==lamp;g.add(m)}
  S.add(g);chunks.push([g,cx*200+100,cz*200+100])}
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;sun.intensity=1.9;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,far:300});S.add(sun.target);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;sun.intensity=1.9;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0005;Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,far:300});S.add(sun.target);
 S.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.55});
 const cl=document.createElement('canvas');cl.width=1024;cl.height=512;{const g=cl.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3a6fb5');gr.addColorStop(1,'#cfe4f2');g.fillStyle=gr;g.fillRect(0,0,1024,512);for(let i=0;i<45;i++){const cx=Math.random()*1024,cy=90+Math.random()*130;for(let j=0;j<18;j++){const px=cx+(Math.random()-.5)*110,py=cy+(Math.random()-.5)*26,r=10+Math.random()*24,q=g.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,'rgba(255,255,255,.55)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(px-r,py-r,r*2,r*2)}}}
 const dome=new THREE.Mesh(new THREE.SphereGeometry(800,32,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cl),side:THREE.BackSide,fog:false,depthWrite:false}));dome.renderOrder=-2;S.add(dome);
@@ -608,7 +608,7 @@ function apply(){applyFx();document.documentElement.style.setProperty('--ps',cfg
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){keys={};ac.suspend()}else if(cfg.snd)ac.resume()});
 let slowT=0,slowN=0,lowRes=false;
 function autoQuality(dt){if(!on||document.hidden||dt>.5)return;slowT+=dt;slowN++;if(slowT<4)return;
- if(0){if(cfg.q){cfg.q=0;quality();apply()}else if(!lowRes){lowRes=true;R.setPixelRatio(1);R.setSize(innerWidth,viewH())}}slowT=0;slowN=0}
+ if(slowN&&slowT/slowN>.022&&!lowRes){lowRes=true;R.setPixelRatio(1);R.setSize(innerWidth,viewH());cfg.pr=0;cfg.sh=0;applyFx()}slowT=0;slowN=0}
 // Soft contact shadows remain visible when dynamic shadows are disabled.
 {const under=new THREE.Mesh(new THREE.PlaneGeometry(2.25,5.05).rotateX(-Math.PI/2),blob.clone());
  under.position.y=.145;me.add(under);
@@ -653,7 +653,7 @@ function autoQuality(dt){if(!on||document.hidden||dt>.5)return;slowT+=dt;slowN++
   roadNoise.gain.setTargetAtTime(on&&!foot?Math.min(.18,Math.abs(v)/220):0,t,.12);
  }
  // jonli aks: har 3-kadrda mashina atrofidagi muhit suratga olinadi
- if(!foot&&(cfg.q?frameN++%((TOUCH?45:6)*(window.LOAD?2:1))===0:frameN++===0)){me.visible=false;mirror.visible=false;cubeCam.position.set(me.position.x,1.6,me.position.z);cubeCam.update(R,S);me.visible=true}
+ if(!foot&&(cfg.q?frameN++%((TOUCH?45:12)*(window.LOAD?2:1))===0:frameN++===0)){me.visible=false;mirror.visible=false;cubeCam.position.set(me.position.x,1.6,me.position.z);cubeCam.update(R,S);me.visible=true}
  winter(night,d,tx,tz);
  fxFrame();
  R.render(S,C);
