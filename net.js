@@ -1,7 +1,5 @@
 // ---- erkin kamera, signal, onlayn, chat, mikrofon
 (()=>{
-const el=(tag,css,text,to=document.body)=>{const e=document.createElement(tag);e.style.cssText=css;e.textContent=text;to.append(e);return e};
-const B='border:0;border-radius:20px;background:#000a;color:#fff;font:600 14px sans-serif;padding:8px 14px;touch-action:none;';
 // barmoq bilan atrofga qarash; qo'yib yuborilgach 2.5 s da orqaga qaytadi
 const look=window.look={a:0,h:0};let drag=null,freeAt=0;const cv=R.domElement;cv.style.touchAction='none';
 cv.addEventListener('pointerdown',e=>{if(!drag){drag={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)}});
@@ -9,29 +7,43 @@ cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;loo
 for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(drag&&e.pointerId===drag.id){drag=null;freeAt=Date.now()+2500}});
 // signal
 let ac;const beep=vol=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const g=ac.createGain(),t=ac.currentTime;g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+.4);g.gain.linearRampToValueAtTime(0,t+.5);g.connect(ac.destination);for(const f of[405,510]){const o=ac.createOscillator();o.type='square';o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+.5)}};
-const bar=el('div','position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;display:none;gap:6px;white-space:nowrap','');
-const online=el('button',B,'🌐 Onlayn',bar),chatB=el('button',B,'💬',bar),hornB=el('button',B,'📢',bar),micB=el('button',B,'🎤✕',bar);
-const panel=el('div','position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:51;display:none;flex-wrap:wrap;gap:6px;justify-content:center;width:300px','');
-const log=el('div','position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:49;pointer-events:none;text-align:center;color:#fff;font:600 14px sans-serif;text-shadow:0 1px 4px #000;max-width:60%','');
-const note=s=>{const d=el('div','',s,log);if(log.children.length>4)log.firstChild.remove();setTimeout(()=>d.remove(),7000)};
-const id=Math.random().toString(36).slice(2,6),name='Mehmon '+id,others=new Map(),conns=new Set(),calls=new Map(),audios=new Map();
+const $_=q=>document.querySelector(q);
+const I={home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',chat:'M4 4h16v12H9l-5 4zM8 9h8M8 12h5',mic:'M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3',micOff:'M9 6a3 3 0 016 0v5M9 10v1a3 3 0 004.500 2.600M5 11a7 7 0 0011 5.700M19 11a7 7 0 01-.600 2.800M12 18v3M4 4l16 16',horn:'M4 10v4h4l7 5V5l-7 5zM18 9a4 4 0 010 6',ppl:'M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2.500 20a6.500 6.500 0 0113 0M16 4.500a3.500 3.500 0 010 6.500M18 14.500a6.500 6.500 0 013.500 5.500'};
+const svg=k=>'<svg viewBox="0 0 24 24"><path d="'+I[k]+'"/></svg>';
+const btn=(id,label,html,top,cls='')=>{const b=document.createElement('button');b.id=id;b.className='ic '+cls;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=html;if(top)b.style.top='calc('+top+'px + env(safe-area-inset-top))';document.body.append(b);return b};
+const homeB=btn('home','Bosh sahifa',svg('home'));
+const countB=btn('count','O‘yinchilar soni',svg('ppl')+'<span>…</span>');
+const chatB=btn('chatB','Chat',svg('chat')+'<b></b>',66,'col');
+const micB=btn('micB','Mikrofon',svg('micOff'),122,'col off');
+const hornB=btn('hornB','Signal',svg('horn'),178,'col');
+for(const b of[countB,chatB,micB])b.hidden=true;
+document.body.insertAdjacentHTML('beforeend','<div id="log"></div><div id="chat" hidden><header>Umumiy chat<button type="button" id="cx" aria-label="Chatni yopish">✕</button></header><div id="msgs"></div><div id="quick"></div><form><input maxlength="120" placeholder="Xabar yozing…" autocomplete="off" enterkeyhint="send"><button>Yuborish</button></form></div>');
+const chat=$_('#chat'),inp=$_('#chat input'),msgs=$_('#msgs'),log=$_('#log');let unread=0;
+const note=s=>{const d=document.createElement('div');d.textContent=s;log.append(d);if(log.children.length>3)log.firstChild.remove();setTimeout(()=>d.remove(),5000)};
+const msg_=(s,mine)=>{const p=document.createElement('p');p.textContent=s;if(mine)p.className='me';msgs.append(p);if(msgs.children.length>60)msgs.firstChild.remove();msgs.scrollTop=1e6;if(chat.hidden&&!mine){note(s);$_('#chatB b').textContent=++unread}};
+const id=Math.random().toString(36).slice(2,6),others=new Map(),conns=new Set(),calls=new Map(),audios=new Map();
 let peer,room,stream,timer;
 const send=(m,skip)=>{for(const c of conns)if(c!==skip&&c.open)c.send(m)};
-const say=text=>{if(!room)return note('Avval 🌐 Onlayn tugmasini bosing');note('Siz: '+text);send({t:'c',i:id,m:text})};
-for(const q of['Salom!','Orqamdan yur','Qayerdasan?','Ketdik!','Rahmat','✏️ Yozish'])el('button',B,q,panel).onclick=()=>{panel.style.display='none';const s=q[0]==='✏'?(prompt('Xabar:')||'').trim().slice(0,80):q;if(s)say(s)};
-chatB.onclick=()=>panel.style.display=panel.style.display==='none'?'flex':'none';
-hornB.onpointerdown=e=>{e.preventDefault();beep(.12);send({t:'h',i:id})};
+const say=text=>{text=text.trim();if(!text)return;if(!conns.size)msg_('Hozircha chatda boshqa o‘yinchi yo‘q',false);msg_(text,true);send({t:'c',i:id,m:text})};
+const openChat=v=>{chat.hidden=!v;for(const k in keys)keys[k]=false;if(v){unread=0;$_('#chatB b').textContent='';log.innerHTML='';msgs.scrollTop=1e6}else inp.blur()};
+chatB.onclick=()=>openChat(chat.hidden);$_('#cx').onclick=()=>openChat(false);
+$_('#chat form').onsubmit=e=>{e.preventDefault();say(inp.value);inp.value=''};
+for(const n of['keydown','keyup'])chat.addEventListener(n,e=>{e.stopPropagation();if(e.key==='Escape')openChat(false)});
+for(const q of['Salom!','Orqamdan yur','Qayerdasan?','Ketdik!','Rahmat']){const b=document.createElement('button');b.textContent=q;b.onclick=()=>say(q);$_('#quick').append(b)}
+const horn=()=>{beep(.12);send({t:'h',i:id})};
+hornB.onpointerdown=e=>{e.preventDefault();horn()};
+addEventListener('keydown',e=>{if(document.getElementById('start')||e.repeat)return;if(e.code==='KeyH')horn();if(e.code==='Enter'&&room){e.preventDefault();openChat(true);inp.focus()}});
+homeB.onclick=()=>{if(peer)peer.destroy();location.reload()};
 // boshqa o'yinchilar mashinasi (soyasiz, yengil)
 const car=()=>{const keep=me.userData;me.userData={};const g=new THREE.Group();for(const o of[keep.body,...keep.wheels.map(w=>w.hub)])g.add(o.clone(true));me.userData=keep;g.traverse(o=>o.castShadow=false);S.add(g);return g};
 const got=(m,from,host)=>{if(!m||m.i===id)return;if(host)send(m,from);
- if(m.t==='c')return note('Mehmon '+String(m.i).slice(0,4)+': '+String(m.m).slice(0,80));
+ if(m.t==='c')return msg_('Mehmon '+String(m.i).slice(0,4)+': '+String(m.m).slice(0,120));
  let o=others.get(m.i);
  if(m.t==='h'){if(o&&Math.hypot(o.x-x,o.z-z)<120)beep(.06);return}
  if(![m.x,m.z,m.a].every(Number.isFinite))return;const now=performance.now();
- if(!o){if(others.size>=8)return;o={g:car(),x:m.x,z:m.z,vx:0,vz:0,at:now};o.g.position.set(m.x,0,m.z);others.set(m.i,o)}
+ if(!o){if(others.size>=24)return;o={g:car(),x:m.x,z:m.z,vx:0,vz:0,at:now};o.g.position.set(m.x,0,m.z);others.set(m.i,o)}
  else{const dt=Math.max(.05,(now-o.at)/1000);o.vx=(m.x-o.x)/dt;o.vz=(m.z-o.z)/dt}
  Object.assign(o,{x:m.x,z:m.z,a:m.a,p:m.p,at:now})};
-document.getElementById('go').addEventListener('click',()=>bar.style.display='flex');
 let last=performance.now();
 (function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!drag&&Date.now()>freeAt){const k=Math.max(0,1-dt*3);look.a=Math.atan2(Math.sin(look.a),Math.cos(look.a))*k;look.h*=k}
@@ -41,17 +53,24 @@ let last=performance.now();
   o.g.rotation.y+=Math.atan2(Math.sin(o.a-o.g.rotation.y),Math.cos(o.a-o.g.rotation.y))*k}
  requestAnimationFrame(frame)})(last);
 // mikrofon: har bir o'yinchiga to'g'ridan-to'g'ri ovoz
+const mic_=v=>{micB.innerHTML=svg(v?'mic':'micOff');micB.classList.toggle('on',v);micB.classList.toggle('off',!v)};
 const ring=()=>{if(!stream||!peer||!peer.open)return;for(const o of others.values())if(o.p&&!calls.has(o.p)){const c=peer.call(o.p,stream);if(c){calls.set(o.p,c);c.on('close',()=>calls.delete(o.p))}}};
-const micOff=()=>{for(const c of calls.values())c.close();calls.clear();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;micB.textContent='🎤✕'};
-micB.onclick=async()=>{if(!room)return note('Avval 🌐 Onlayn tugmasini bosing');if(stream)return micOff();
- try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});micB.textContent='🎤 yoniq';ring()}catch(e){note('Mikrofonga ruxsat berilmadi')}};
+const micOff=()=>{for(const c of calls.values())c.close();calls.clear();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;mic_(false)};
+micB.onclick=async()=>{if(!room)return;if(stream)return micOff();
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});mic_(true);ring()}catch(e){note('Mikrofonga ruxsat berilmadi')}};
 const hear=p=>p.on('call',c=>{c.answer();c.on('stream',s=>{let a=audios.get(c.peer);if(!a){a=new Audio();audios.set(c.peer,a)}a.srcObject=s;a.play().catch(()=>addEventListener('pointerdown',()=>a.play(),{once:true}))})});
 const wire=(c,host)=>{c.on('open',()=>conns.add(c));c.on('data',m=>got(m,c,host));c.on('close',()=>conns.delete(c))};
-let shown='';const status=s=>{const t='🌐 '+room+' · '+s;if(t!==shown)online.textContent=shown=t};
-function join(){const hid='yunusobod-drive-'+room;clearInterval(timer);conns.clear();micOff();status('ulanmoqda');
- peer=new Peer(hid);hear(peer);peer.on('connection',c=>wire(c,true));
- peer.on('open',()=>start());
- peer.on('error',e=>{if(e.type==='peer-unavailable')return;if(e.type!=='unavailable-id')return status('xato');peer.destroy();peer=new Peer();hear(peer);peer.on('open',()=>{const c=peer.connect(hid);wire(c);c.on('open',start);c.on('close',()=>setTimeout(()=>{peer.destroy();join()},1000+Math.random()*2000))});peer.on('error',e=>{if(e.type!=='peer-unavailable')status('xato')})})}
-let n=0;const start=()=>{clearInterval(timer);status('1 kishi');timer=setInterval(()=>{if(conns.size){send({t:'s',i:id,p:peer.id,x:+x.toFixed(2),z:+z.toFixed(2),a:+a.toFixed(3)})}if(++n%12===0){status((others.size+1)+' kishi');ring()}},90)};
-online.onclick=()=>{if(typeof Peer==='undefined')return note('Internet kerak');if(room)return;room=(prompt('Xona nomi (do‘stingiz bilan bir xil):','toshkent')||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(room)join()};
+const count=s=>{$_('#count span').textContent=s};
+// hamma bitta umumiy xonaga kiradi: birinchi kirgan mezbon bo'ladi
+let again,n=0;const retry=()=>{count('…');clearTimeout(again);clearInterval(timer);again=setTimeout(()=>{if(peer)peer.destroy();join()},1500+Math.random()*2500)};
+const start=()=>{clearInterval(timer);count('1');timer=setInterval(()=>{if(conns.size)send({t:'s',i:id,p:peer.id,x:+x.toFixed(2),z:+z.toFixed(2),a:+a.toFixed(3)});if(++n%12===0){count(others.size+1);ring()}},90)};
+function join(){const hid='yunusobod-drive-hamma';conns.clear();calls.clear();count('…');
+ peer=new Peer(hid);hear(peer);peer.on('connection',c=>wire(c,true));peer.on('open',start);
+ peer.on('error',e=>{if(e.type==='peer-unavailable')return;if(e.type!=='unavailable-id')return retry();
+  peer.destroy();const p=peer=new Peer();hear(p);p.on('error',e=>{if(e.type!=='peer-unavailable'||!conns.size)retry()});
+  p.on('open',()=>{const c=p.connect(hid);wire(c);c.on('open',start);c.on('close',retry)})})}
+const enter=()=>{const g=document.getElementById('go');if(g)g.click()};
+$_('#mOff').onclick=enter;
+$_('#mOn').onclick=()=>{if(typeof Peer==='undefined')return alert('Online uchun internet kerak');room='hamma';for(const b of[countB,chatB,micB])b.hidden=false;enter();join()};
+$_('#mSet').onclick=()=>document.getElementById('gear').click();
 })();
