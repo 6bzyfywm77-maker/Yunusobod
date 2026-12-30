@@ -439,7 +439,7 @@ const flames=[-1,1].map(s=>{const f=new THREE.Mesh(new THREE.ConeGeometry(.11,1.
 const lamp2=new THREE.SpotLight(0xfff1d0,0,70,.55,.6,1);lamp2.position.set(0,1,2.2);lamp2.target.position.set(0,0,14);me.add(lamp2,lamp2.target);
 $('go').addEventListener('click',()=>{try{ac=new AudioContext();osc=ac.createOscillator();osc.type='sawtooth';const lp=ac.createBiquadFilter();lp.frequency.value=420;vol=ac.createGain();vol.gain.value=0;osc.connect(lp).connect(vol).connect(ac.destination);osc.start()}catch(e){}});
 if('ontouchstart' in window){const B_='calc(22px + env(safe-area-inset-bottom))',up='calc(22px + env(safe-area-inset-bottom) + clamp(78px,23vmin,104px))';
- const pad=(l,css,down,rel,cls)=>{const b=document.createElement('button');b.textContent=l;b.className='pad'+(cls||'');b.style.cssText=css;
+ const pad=(l,css,down,rel,cls)=>{const b=document.createElement('button');b.innerHTML=l;b.className='pad'+(cls||'');b.style.cssText=css;
   b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down()};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>rel&&rel();b.oncontextmenu=e=>e.preventDefault();document.body.append(b)};
  const hold=(c,l,css)=>pad(l,css,()=>keys[c]=true,()=>keys[c]=false);
  const sp_=document.createElement('div'),kn=document.createElement('div');sp_.id='steer';kn.textContent='◀  ▶';sp_.append(kn);document.body.append(sp_);
@@ -448,7 +448,7 @@ if('ontouchstart' in window){const B_='calc(22px + env(safe-area-inset-bottom))'
  sp_.onpointermove=e=>{if(e.pointerId===sid)set_(e.clientX-sx)};
  sp_.onpointerup=sp_.onpointercancel=sp_.onlostpointercapture=e=>{if(e.pointerId!==sid)return;sid=null;keys.ax=0;kn.style.transform='none'};
  sp_.oncontextmenu=e=>e.preventDefault();addEventListener('blur',()=>{sid=null;kn.style.transform='none'});
- hold('KeyW','▲','right:14px;bottom:'+up);hold('KeyS','▼','right:14px;bottom:'+B_);}
+ hold('KeyW','<svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6M6 20l6-6 6 6"/></svg>GAZ','right:14px;bottom:'+up);hold('KeyS','<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM8 8l8 8M16 8l-8 8"/></svg>TORMOZ','right:14px;bottom:'+B_);}
 let steer=0,camA=null;const car_={gear:1,rpm:900,shift:0,delta:0,lat:0,shake:0};
 function step(d){
  if(inside){walkIn(d);return}
