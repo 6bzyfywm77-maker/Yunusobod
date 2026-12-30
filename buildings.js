@@ -28,6 +28,8 @@ types.forEach((ty,n)=>{const {width:w,height:h,depth:d}=ty.geo.parameters,[fl,co
    P('frame',ww+.16,wh+.16,x,y,.03);P('glass',ww,wh,x,y,.05);
    B('frame',.06,wh,.05,x,y,.07);B('frame',ww,.06,.05,x,y+wh*.12,.07);B('frame',ww+.3,.09,.24,x,y-wh/2-.08,.1);
    if(n&&r()<.28){const ax=x+ww*.2,ay=y-wh/2-.42;B('ac',.82,.52,.32,ax,ay,.22);add('dark',new THREE.CircleGeometry(.19,10),ax-.12,ay,.385)}
+   // Subtle projecting sills and occasional Uzbek apartment balconies.
+   if(n&&f<fl-1&&r()<.34){const by=y-wh/2-.18,bw=ww*1.22;B('b1',bw,.12,.42,x,by,.24);B('dark',bw,.055,.055,x,by+.48,.46);B('frame',.055,.52,.055,x-bw/2,by+.24,.46);B('frame',.055,.52,.055,x+bw/2,by+.24,.46);for(let rail=1;rail<5;rail++)B('frame',.025,.43,.025,x-bw/2+bw*rail/5,by+.22,.46)}
   }}
  if(n)for(const [tx,tz] of [[-w*.3,d*.22],[w*.28,-d*.2]]){L.tank.push(new THREE.CylinderGeometry(1,1,1.9,14).translate(tx,h/2+2.1,tz),new THREE.ConeGeometry(1.05,.5,14).translate(tx,h/2+3.3,tz));for(const i of[-.7,.7])L.dark.push(new THREE.BoxGeometry(.12,1.2,1.4).translate(tx+i,h/2+.6,tz))}
  const parts=extra.get(ty.geo);for(const k in M)if(L[k].length)parts.push([mrg(L[k]),M[k]])});
