@@ -1,12 +1,6 @@
 // Avtomobil tanlash va yengil protsedural sedan modellari.
 (()=>{
-const names=['Malibu 2','Gentra','Cobalt','Nexia 2'];
-const profiles=[
- null,
- {len:4.55,width:1.76,height:1.48,roof:1.05,front:1.0,back:1.0,light:0xc8e6ff},
- {len:4.48,width:1.72,height:1.53,roof:.87,front:.96,back:1.08,light:0xe4efff},
- {len:4.48,width:1.69,height:1.40,roof:1.0,front:.94,back:1.03,light:0xffe9c8}
-];
+const names=['Malibu 2','Cobalt','Nexia 2'];
 const original={body:me.userData.body,wheels:me.userData.wheels};
 const cache=[original];let chosen=0;
 const mat=(c,r=.4,m=.1)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,side:THREE.DoubleSide});
@@ -14,7 +8,7 @@ const loading=new Map();
 function load(i){
  if(cache[i])return Promise.resolve(cache[i]);
  if(loading.has(i))return loading.get(i);
- const file=['','gentra','cobalt','nexia'][i];
+ const file=['','cobalt','nexia'][i];
  const task=new Promise((resolve,reject)=>{
   if(!THREE.GLTFLoader)return reject(Error('GLTFLoader unavailable'));
   new THREE.GLTFLoader().setMeshoptDecoder(globalThis.MeshoptDecoder).load('cars/'+file+'.glb?v=1',g=>{
@@ -28,19 +22,19 @@ function load(i){
 function decorate(body,i){
  body.updateMatrixWorld(true);
  const ray=new THREE.Raycaster(),black=new THREE.MeshStandardMaterial({color:0x111318,roughness:.55}),rim=new THREE.MeshStandardMaterial({color:0x515964,metalness:.55,roughness:.35});
- function surface(y,side){
-  ray.set(new THREE.Vector3(0,y,side*4),new THREE.Vector3(0,0,-side));
+ function surface(y,side,x=0){
+  ray.set(new THREE.Vector3(x,y,side*4),new THREE.Vector3(0,0,-side));
   const hit=ray.intersectObject(body,true)[0];return hit?hit.point.z:side*2.32;
  }
  for(const side of [-1,1]){
-  const y=.50,z=surface(y,side)+side*.018;
-  const frame=new THREE.Mesh(new THREE.BoxGeometry(.53,.135,.025),rim);frame.position.set(0,y,z);body.add(frame);
-  const plate=new THREE.Mesh(new THREE.BoxGeometry(.50,.112,.028),black);plate.position.set(0,y,z+side*.008);body.add(plate);
+  const isNexia=i===2, y=isNexia&&side===-1?.80:.50,z=surface(y,side)+side*.012;
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(.53,.135,.025),rim);frame.position.set(0,y,z);if(isNexia&&side===-1)frame.rotation.x=.28;body.add(frame);
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(.50,.112,.028),black);plate.position.set(0,y,z+side*.012);if(isNexia&&side===-1)plate.rotation.x=.28;body.add(plate);
  }
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;
  const ctx=canvas.getContext('2d');ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 58px Arial';ctx.fillStyle='#d4dce5';ctx.fillText(names[i].toUpperCase(),256,48);
  const tex=new THREE.CanvasTexture(canvas),badge=new THREE.Mesh(new THREE.PlaneGeometry(.48,.09),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
- const y=.78;badge.position.set(0,y,surface(y,-1)-.025);badge.rotation.y=Math.PI;body.add(badge);
+ const y=i===2?.93:.78,x=i===2?.53:0;badge.position.set(x,y,surface(y,-1,x)-.02);if(i===2)badge.scale.set(.8,.8,1);badge.rotation.y=Math.PI;body.add(badge);
 }
 function select(i){
  if(!Number.isInteger(i)||i<0||i>=names.length)return;
@@ -49,9 +43,9 @@ function select(i){
  const next=cache[i];if(!next.body.parent)me.add(next.body);
  for(const w of next.wheels){if(!w.hub.parent)me.add(w.hub);w.hub.visible=true}
  next.body.visible=true;me.userData.body=next.body;me.userData.wheels=next.wheels;chosen=i;
- try{localStorage.setItem('yd-car',String(i))}catch(_){}
+ try{localStorage.setItem('yd-car-v2',String(i))}catch(_){}
 }
-let saved=0;try{saved=Number(localStorage.getItem('yd-car')||0)}catch(_){}
+let saved=0;try{saved=Number(localStorage.getItem('yd-car-v2')||0)}catch(_){}
 if(Number.isInteger(saved)&&saved>0&&saved<names.length)load(saved).then(()=>{if(chosen===0&&!pending)select(saved)}).catch(()=>{});
 const overlay=document.createElement('div');overlay.id='garage';overlay.hidden=true;
 overlay.innerHTML='<section class="garage-panel" role="dialog" aria-modal="true" aria-label="Mashina tanlash"><header><div><small>YUNUSOBOD DRIVE</small><h2>Mashina tanlash</h2></div><button type="button" class="garage-close" aria-label="Yopish">×</button></header><div class="garage-view"><canvas aria-label="Mashinaning 3D ko‘rinishi"></canvas><span class="garage-fallback" hidden>3D ko‘rinish mavjud emas</span></div><div class="garage-options"></div><div class="garage-status" role="status"></div><button type="button" class="garage-confirm">Tanlab o‘ynash</button></section>';

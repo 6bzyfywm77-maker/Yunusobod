@@ -20,7 +20,7 @@ function launch(action){
  frame.onload=()=>{if(frame.dataset.ready){location.reload();return}frame.dataset.ready='1';
  try{const b=frame.contentDocument.getElementById(action);if(!b)throw Error();b.click();frame.style.visibility='visible';home.hidden=true;loading.hidden=true}
  catch(_){loading.textContent='O‘yin ochilmadi. Sahifani yangilang.'}};
- frame.src='game.html?v=21';shell.append(frame);
+ frame.src='game.html?v=22';shell.append(frame);
 }
 document.getElementById('off').onclick=()=>launch('mOff');document.getElementById('on').onclick=()=>launch('mOn');document.getElementById('settings').onclick=()=>launch('mSet');
 </script></body></html>
