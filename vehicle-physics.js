@@ -28,8 +28,8 @@ function advance(s,u,input,dt,index=0){
  if(speed<3&&!braking&&gas!==0)rpmTarget=Math.max(rpmTarget,850+Math.abs(gas)*1400*(1-speed/3));
  s.rpm=approach(s.rpm||850,clamp(rpmTarget,850,6500),12,dt);
  // Steering rack rate and speed-sensitive steering assistance.
- const maxSteer=.62/(1+speed*speed/220),target=turn*maxSteer;
- s.delta=approach(s.delta,target,10,dt);
+ const maxSteer=.58/(1+speed*speed/1500),target=turn*maxSteer;
+ s.delta=approach(s.delta,target,12,dt);
  const driven=!braking&&Math.abs(gas)>0&&(speed<.25||gas*sign>0);
  const direction=s.reverse?-1:1;
  const curve=clamp(1-.32*Math.pow((s.rpm-3300)/3600,2),.45,1);
@@ -43,10 +43,12 @@ function advance(s,u,input,dt,index=0){
  const transfer=clamp((s.accel||0)*p.mass*p.height/L,-p.mass*g*.22,p.mass*g*.22);
  const frontLoad=p.mass*g*p.lr/L-transfer,rearLoad=p.mass*g*p.lf/L+transfer;
  const driveFront=force*.52,driveRear=force*.48;
- const fxF=clamp(driveFront-(brakeForce*.70)*sign,-mu*frontLoad,mu*frontLoad);
- const fxR=clamp(driveRear-(brakeForce*.30+handForce)*sign,-mu*rearLoad,mu*rearLoad);
- const frontGrip=Math.sqrt(Math.max(0,(mu*frontLoad)**2-fxF*fxF));
- const rearGrip=Math.sqrt(Math.max(0,(mu*rearLoad*(hand?.18:1))**2-Math.min(Math.abs(fxR),mu*rearLoad*(hand?.18:1))**2));
+ const fxF=clamp(driveFront-(brakeForce*.58)*sign,-mu*frontLoad,mu*frontLoad);
+ const fxR=clamp(driveRear-(brakeForce*.42+handForce)*sign,-mu*rearLoad,mu*rearLoad);
+ // Arcade assist: throttle and braking must not remove most of the steering authority.
+ const frontGrip=Math.max(mu*frontLoad*.76,Math.sqrt(Math.max(0,(mu*frontLoad)**2-fxF*fxF)));
+ const rearLimit=mu*rearLoad*(hand?.38:1);
+ const rearGrip=Math.max(rearLimit*.62,Math.sqrt(Math.max(0,rearLimit**2-Math.min(Math.abs(fxR),rearLimit)**2)));
  let w=s.lat||0,r=s.yaw||0,sideAcc=0;
  const kr=u*Math.tan(s.delta)/L,kw=p.lr*kr;
  if(speed>2&&!s.reverse){
@@ -57,10 +59,10 @@ function advance(s,u,input,dt,index=0){
   sideAcc=(ff*Math.cos(s.delta)+fr)/p.mass;
   const rd=(p.lf*ff*Math.cos(s.delta)-p.lr*fr)/p.iz;
   w+=(sideAcc-u*r)*dt;r+=rd*dt;
-  const blend=clamp((speed-2)/3,0,1);
+  const blend=clamp((speed-2)/7,0,.78);
   w=kw+(w-kw)*blend;r=kr+(r-kr)*blend;
  }else{w=approach(w,kw,18,dt);r=approach(r,kr,18,dt);sideAcc=u*r;}
- const limit=mu*g/Math.max(speed,2)*1.25;r=clamp(r,-limit,limit);
+ const limit=clamp(1.65-speed*.006,1.25,1.65);r=clamp(r,-limit,limit);
  const acc=(fxF+fxR-resistance)/p.mass+w*r;
  let next=u+acc*dt;
  if((braking||hand||(!driven&&speed>0))&&Math.sign(next)!==sign)next=0;
