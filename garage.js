@@ -36,7 +36,7 @@ function decorate(body,i){
   const hit=ray.intersectObject(body,true)[0];return hit?hit.point.z:side*2.32;
  }
  for(const side of [-1,1]){
-  const isNexia=i===2, y=isNexia&&side===-1?.80:.50,z=surface(y,side)+side*.012;
+  const isNexia=i===1, y=isNexia&&side===-1?.80:.50,z=surface(y,side)+side*.012;
   const frame=new THREE.Mesh(new THREE.BoxGeometry(.53,.135,.025),rim);frame.position.set(0,y,z);if(isNexia&&side===-1)frame.rotation.x=.28;body.add(frame);
   const plate=new THREE.Mesh(new THREE.BoxGeometry(.50,.112,.028),black);plate.position.set(0,y,z+side*.012);if(isNexia&&side===-1)plate.rotation.x=.28;body.add(plate);
  }
@@ -82,10 +82,10 @@ function preview(){
 }
 function refresh(){
  buttons.forEach((b,i)=>{b.classList.toggle('selected',i===active);b.setAttribute('aria-pressed',String(i===active))});
- const confirm=overlay.querySelector('.garage-confirm'),hint=overlay.querySelector('.garage-status'),i=active;
- confirm.disabled=!cache[i];hint.textContent=cache[i]?'3D ko‘rinish':'Model yuklanmoqda…';
+ const confirm=overlay.querySelector('.garage-confirm'),hint=overlay.querySelector('.garage-status'),fallback=view.querySelector('.garage-fallback'),i=active;
+ fallback.hidden=true;confirm.disabled=!cache[i];hint.textContent=cache[i]?'3D ko‘rinish':'Model yuklanmoqda…';
  if(cache[i])preview();
- else load(i).then(()=>{if(active===i&&!overlay.hidden)refresh()}).catch(()=>{if(active===i){hint.textContent='Model yuklanmadi. Qayta tanlang.';confirm.disabled=true}});
+ else load(i).then(()=>{if(active===i&&!overlay.hidden)refresh()}).catch(()=>{if(active===i){hint.textContent='';fallback.textContent='Model yuklanmadi. Qayta urinish uchun mashinani yana tanlang.';fallback.hidden=false;confirm.disabled=true}});
 }
 function draw(t){if(overlay.hidden)return;frame=requestAnimationFrame(draw);if(!renderer)return;
  const w=Math.max(1,view.clientWidth),h=Math.max(1,view.clientHeight);if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
