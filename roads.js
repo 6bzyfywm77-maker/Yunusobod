@@ -6,14 +6,6 @@ const rnd=Math.random;
 // trotuar plitkalari
 const pave=cv(512,(g,n)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){const c=150+rnd()*35|0;g.fillStyle=`rgb(${c+8},${c+2},${c-6})`;g.fillRect(i*64,j*64,64,64);g.strokeStyle='#6d6a64';g.lineWidth=3;g.strokeRect(i*64,j*64,64,64)}for(let i=0;i<7000;i++){g.fillStyle=rnd()<.5?'#0002':'#fff2';g.fillRect(rnd()*n,rnd()*n,2,2)}});
 const w0=roadM[0];w0.map=texOf(pave,2);w0.bumpMap=texOf(pave,2);w0.color.set(0xbdb9b2);w0.needsUpdate=true;
-// asfalt: yoriqlar va yamoqlar
-const img=new Image();img.onload=()=>setTimeout(()=>{
- const a=cv(1024,(g,n)=>{for(let i=0;i<3;i++)for(let j=0;j<3;j++)g.drawImage(img,i*342,j*342,342,342);
-  for(let i=0;i<6;i++){g.fillStyle='rgba(20,20,22,.28)';g.fillRect(rnd()*800,rnd()*800,60+rnd()*150,40+rnd()*110)}
-  g.strokeStyle='rgba(8,8,10,.75)';for(let i=0;i<14;i++){let x=100+rnd()*800,y=100+rnd()*800,d=rnd()*6.3;g.lineWidth=1+rnd()*1.5;g.beginPath();g.moveTo(x,y);for(let k=0;k<12;k++){d+=rnd()-.5;x+=Math.cos(d)*9;y+=Math.sin(d)*9;g.lineTo(x,y)}g.stroke()}});
- const map=texOf(a,.5),nm=normalFrom(a,2.5),rm=roughFrom(a);nm.repeat.set(.5,.5);rm.repeat.set(.5,.5);
- for(const m of [roadM[1],roadM[2]]){m.map=map;m.normalMap=nm;m.roughnessMap=rm;m.color.set(0xd0cecb);m.needsUpdate=true}},300);
-img.src=GAME_DATA.tex1;
 // bordyur, lyuk, piyoda o'tish joyi, chet chiziqlari
 const cells=new Map(),add=(t,x,z,a)=>{const k=Math.floor(x/300)+','+Math.floor(z/300);let c=cells.get(k);if(!c)cells.set(k,c={x:(Math.floor(x/300)+.5)*300,z:(Math.floor(z/300)+.5)*300,curb:[],hole:[],zebra:[],edge:[]});c[t].push([x,z,a])};
 const node=new Map();
@@ -39,3 +31,4 @@ const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),
 const groups=[];for(const c of cells.values()){const g=new THREE.Group();for(const k in kinds){if(!c[k].length)continue;const m=new THREE.InstancedMesh(kinds[k][0],kinds[k][1],c[k].length);c[k].forEach(([x,z,a],i)=>m.setMatrixAt(i,M.compose(P.set(x,0,z),Q.setFromAxisAngle(Y,a),ONE)));m.frustumCulled=false;m.receiveShadow=true;g.add(m)}g.visible=false;S.add(g);groups.push([g,c.x,c.z])}
 (function lod(){for(const [g,x,z] of groups)g.visible=Math.hypot(x-C.position.x,z-C.position.z)<420;setTimeout(lod,400)})();
 })();
+
