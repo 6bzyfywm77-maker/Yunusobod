@@ -9,8 +9,9 @@ function viewH(){const v=window.visualViewport;return v&&v.scale<1.01?Math.round
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('start').textContent='3D kutubxona yuklanmadi. Internetni tekshirib, sahifani yangilang.';throw 0}
 const [names,roads]=GAME_DATA.map;
-const R=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
-R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.setSize(innerWidth,viewH());document.body.prepend(R.domElement);
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+const R=new THREE.WebGLRenderer({antialias:!TOUCH,logarithmicDepthBuffer:false,powerPreference:'high-performance',precision:'mediump'});
+R.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1:1.25));R.setSize(innerWidth,viewH());document.body.prepend(R.domElement);
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const S=new THREE.Scene();const sk=document.createElement('canvas');sk.width=2;sk.height=256;{const g=sk.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3f7fc4');gr.addColorStop(.55,'#cfe4f2');g.fillStyle=gr;g.fillRect(0,0,2,256)}S.background=new THREE.CanvasTexture(sk);S.fog=new THREE.Fog(0xcfe4f2,220,750);
 const C=new THREE.PerspectiveCamera(65,innerWidth/viewH(),.5,900);
@@ -514,8 +515,8 @@ function drawMap(){
  M.strokeStyle='#18c8ff';M.lineWidth=4;M.beginPath();route.forEach((n,i)=>M[i?'lineTo':'moveTo'](X(n.x),Z(n.z)));M.stroke();
  for(const p of [goal&&[goal[0],goal[1],'#ff3b6b'],[x,z,'#3bd5ff']])if(p){M.fillStyle=p[2];M.beginPath();M.arc(Math.max(6,Math.min(sz-6,X(p[0]))),Math.max(6,Math.min(sz-6,Z(p[1]))),6,0,7);M.fill()}
 }
-const TOUCH=matchMedia('(pointer:coarse)').matches;let mapN=0;
-if(TOUCH){R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.setSize(innerWidth,viewH());R.shadowMap.enabled=false;
+let mapN=0,streamN=0;
+if(TOUCH){R.setPixelRatio(Math.min(devicePixelRatio,1));R.setSize(innerWidth,viewH());R.shadowMap.enabled=false;
  R.domElement.style.filter='contrast(1.1) saturate(.9) sepia(.16) brightness(1.04)';}
 addEventListener('blur',()=>{for(const c in keys)keys[c]=false});
 R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();msg='Grafika to‘xtadi, sahifani yangilang'});
@@ -560,7 +561,7 @@ let hudText='';
 const cfg={res:0,cam:1,sens:1,ps:1,hd:1,snd:1,map:1,pn:1,nm:1,rg:1,ao:1,sky:1,sh:1,pr:1,pt:1,sss:1,vl:1,mb:1,cg:1};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('yd-set')||'{}'))}catch(e){}
 const phone=matchMedia('(pointer:coarse)').matches;if(cfg.v!==2){cfg.v=2;cfg.sens=1;cfg.q=phone?0:1}
-cfg.sens=1.3;cfg.q=0;cfg.cam=1; // har kirishda: rul yuqori, grafika tez, kamera o‘rta
+cfg.sens=1.3;cfg.q=0;cfg.cam=1;cfg.hd=0; // tez ishlash uchun yengil grafik sozlamalari
 function quality(){Object.assign(cfg,{ps:1,pn:1,nm:1,rg:1,ao:1,sky:1,pt:1,sss:1,cg:1},{hd:cfg.q?1:0,sh:phone?0:1,pr:0,vl:0,mb:0})}
 quality();
 
@@ -608,8 +609,8 @@ function apply(){applyFx();document.documentElement.style.setProperty('--ps',cfg
  $('go').addEventListener('click',apply);apply();setTimeout(applyFx,2500)}
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){keys={};ac.suspend()}else if(cfg.snd)ac.resume()});
 let slowT=0,slowN=0,lowRes=false;
-function autoQuality(dt){if(!on||document.hidden||dt>.5)return;slowT+=dt;slowN++;if(slowT<4)return;
- if(0){if(cfg.q){cfg.q=0;quality();apply()}else if(!lowRes){lowRes=true;R.setPixelRatio(1);R.setSize(innerWidth,viewH())}}slowT=0;slowN=0}
+function autoQuality(dt){if(!on||document.hidden||dt>.5)return;slowT+=dt;slowN++;if(slowT<5)return;
+ const avg=slowT/Math.max(1,slowN);if(avg>.025&&!lowRes){lowRes=true;R.setPixelRatio(Math.min(devicePixelRatio,TOUCH?.78:1));R.setSize(innerWidth,viewH())}slowT=0;slowN=0}
 // Soft contact shadows remain visible when dynamic shadows are disabled.
 {const under=new THREE.Mesh(new THREE.PlaneGeometry(2.25,5.05).rotateX(-Math.PI/2),blob.clone());
  under.position.y=.145;me.add(under);
@@ -633,8 +634,8 @@ function autoQuality(dt){if(!on||document.hidden||dt>.5)return;slowT+=dt;slowN++
  {const h='<span class="spd">'+(foot?'—':Math.round(Math.abs(v)*3.6))+'</span> '+(foot?'piyoda':'km/soat<br>'+(v<-.3?'R':car_.gear)+'-uzatma, '+Math.round(car_.rpm/100)*100+' ayl/daq')+'<div class="bar"><i style="width:'+nitro+'%"></i></div>'+(TOUCH?'':'Nitro')+(goal?'<br>Manzilgacha '+Math.round(Math.hypot(goal[0]-tx,goal[1]-tz))+' m':'');if(h!==hudText)$('hud').innerHTML=hudText=h}
  if($('task').textContent!==msg)$('task').textContent=msg;$('task').hidden=!msg;
  if($('street').textContent!==street)$('street').textContent=street;$('street').hidden=!street;
- if(++mapN%(full?2:TOUCH?6:3)===0)drawMap();
- streamChunks();
+ if(++mapN%(full?3:TOUCH?10:5)===0)drawMap();
+ if(++streamN%(TOUCH?3:2)===0)streamChunks();
  for(const n of peds)n.g.visible=n.g.position.distanceTo(C.position)<85;
  fx(d);
  const e=Math.sin((tod-6)/12*Math.PI),night=1-Math.max(0,Math.min(1,e*2.5+.25));
