@@ -515,7 +515,7 @@ const warm=new THREE.Color(0xffc49a),duskFog=new THREE.Color(0xd9c3bd);
 function winter(night,d,tx,tz){const day=1-night;
  S.fog.color.lerp(duskFog,day*.8);S.fog.far=Math.min(S.fog.far,430);sun.color.lerp(warm,day);
  dome.material.color.lerp(new THREE.Color(1.08,.93,.92),day);
- for(const m of roadM.slice(1,3)){m.roughness=.2;m.envMapIntensity=.9;m.color.set(0x3a3a3e)}
+ for(const m of roadM.slice(1,3)){m.roughness=.35;m.envMapIntensity=.65;m.color.set(0x3a3a3e)}
  for(const ty of types)ty.mat[0].emissiveIntensity=Math.max(night*1.6,.45);
  const off=near(tx,tz)[0]>2,k=0,dir=v<0?-1:1;
  for(const q of mist){const u=q.userData,t=u.t=(u.t+d*1.6)%1,back=(2.6+t*6)*dir,side=Math.sin(u.t*19+q.id)*1.2;
@@ -623,7 +623,7 @@ function autoQuality(dt){if(!on||document.hidden||dt>.5)return;slowT+=dt;slowN++
  for(const ty of types)ty.mat[0].emissiveIntensity=night*1.6;
  lit=lights===null?night>.3||rain:lights;lamp2.intensity=lit?3.5:0;beam.visible=lit;for(const q of halos)q.visible=lit;headM.emissiveIntensity=lit?4.5:.15;for(const q of halos)q.scale.set(1.8,1.2,1);headM.opacity=lit?1:.4;
  for(const q of pools)q.visible=night>.4;blurM.uniforms.nt.value=night;for(const q of vols)q.visible=night>.3;lampVol.uniforms.p.value=(rain?.45:.3)*night;for(const q of carBeams)q.visible=lit;carVol.uniforms.p.value=(rain?.4:.28)*Math.max(night,rain?.6:.15);for(const q of lampGlow)q.visible=night>.3;lampGlowM.opacity=Math.min(1,night*1.2);
- for(const m of roadM){m.roughness=rain?.22:.92;m.envMapIntensity=rain?.5+.6*(1-night):.5*(1-night*.8)}
+ for(const m of roadM){m.roughness=rain?.35:.92;m.envMapIntensity=rain?.42+.45*(1-night):.4*(1-night*.8)}
  const braking=keys.Space||keys.KeyS||keys.ArrowDown;me.children.forEach(o=>{if(o.name==='stop')o.visible=lit||!!braking&&!foot});
  for(const f of flames){f.visible=boost;f.scale.set(1,1,.7+Math.random()*.6)}
  if(vol){osc.frequency.value=car_.rpm/30+(boost?25:0);vol.gain.value=on&&!foot?.035+Math.min(.04,Math.abs(v)/800):0}
