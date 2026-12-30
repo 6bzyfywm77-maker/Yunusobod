@@ -9,15 +9,15 @@ const w0=roadM[0];w0.map=texOf(pave,2);w0.bumpMap=texOf(pave,2);w0.color.set(0xb
 // bordyur, lyuk, piyoda o'tish joyi, chet chiziqlari
 const cells=new Map(),add=(t,x,z,a)=>{const k=Math.floor(x/300)+','+Math.floor(z/300);let c=cells.get(k);if(!c)cells.set(k,c={x:(Math.floor(x/300)+.5)*300,z:(Math.floor(z/300)+.5)*300,curb:[],hole:[],zebra:[],edge:[]});c[t].push([x,z,a])};
 const node=new Map();
-for(const [w,n,p] of roads)for(let i=0;i+3<p.length;i+=2){
+for(const [w,n,p] of roads){const rw=w*1.5;for(let i=0;i+3<p.length;i+=2){
  const x1=p[i],z1=p[i+1],x2=p[i+2],z2=p[i+3],l=Math.hypot(x2-x1,z2-z1);if(!l)continue;
  const ux=(x2-x1)/l,uz=(z2-z1)/l,a=Math.atan2(ux,uz);
- for(const [x,z,dx,dz] of [[x1,z1,ux,uz],[x2,z2,-ux,-uz]]){const k=Math.round(x)+','+Math.round(z);let q=node.get(k);if(!q)node.set(k,q={x,z,arms:[]});q.arms.push({dx,dz,w,l})}
+ for(const [x,z,dx,dz] of [[x1,z1,ux,uz],[x2,z2,-ux,-uz]]){const k=Math.round(x)+','+Math.round(z);let q=node.get(k);if(!q)node.set(k,q={x,z,arms:[]});q.arms.push({dx,dz,w:rw,l})}
  if(w<8)continue;
- for(let t=1.5;t<l;t+=3)for(const s of [-1,1]){const o=s*(w/2+.12),x=x1+ux*t+uz*o,z=z1+uz*t-ux*o;if(near(x,z)[0]>.05)add('curb',x,z,a);
-  if(w>=10){const e=s*(w/2-.45),ex=x1+ux*t+uz*e,ez=z1+uz*t-ux*e;if(near(ex,ez)[0]<-.3)add('edge',ex,ez,a)}}
- for(let t=20;t<l;t+=45){const o=(rnd()-.5)*w*.6;add('hole',x1+ux*t+uz*o,z1+uz*t-ux*o,0)}
-}
+ for(let t=1.5;t<l;t+=3)for(const s of [-1,1]){const o=s*(rw/2+.12),x=x1+ux*t+uz*o,z=z1+uz*t-ux*o;if(near(x,z)[0]>.05)add('curb',x,z,a);
+  if(w>=10){const e=s*(rw/2-.45),ex=x1+ux*t+uz*e,ez=z1+uz*t-ux*e;if(near(ex,ez)[0]<-.3)add('edge',ex,ez,a)}}
+ for(let t=20;t<l;t+=45){const o=(rnd()-.5)*rw*.6;add('hole',x1+ux*t+uz*o,z1+uz*t-ux*o,0)}
+}}
 for(const q of node.values()){if(q.arms.length<3)continue;const W=Math.max(...q.arms.map(m=>m.w));if(W<10)continue;
  for(const m of q.arms){const d=W/2+3;if(m.w<8||m.l<d+3)continue;for(let o=-m.w/2+.8;o<m.w/2-.5;o+=1.1)add('zebra',q.x+m.dx*d+m.dz*o,q.z+m.dz*d-m.dx*o,Math.atan2(m.dx,m.dz))}}
 const flat=(w,l)=>new THREE.PlaneGeometry(w,l).rotateX(-Math.PI/2);
