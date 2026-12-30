@@ -5,8 +5,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yunusobod Drive</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Unbounded:wght@800&display=swap">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="home.css?v=20">
+<link rel="stylesheet" href="net.css?v=20">
 </head>
 <body>
 <div id="haze"></div><div id="vig"></div><div id="city">Toshkent</div>
@@ -16,21 +17,24 @@
 <div class="box" id="street" style="left:14px;bottom:14px" hidden></div>
 <button id="gear" aria-label="Sozlamalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
 <div id="set" hidden><div><h2>Sozlamalar</h2></div></div>
-<div id="start"><div class="bg"></div><div class="stage">
-<img src="menu.jpg?v=17" alt="Yunusobod Drive. Toshkent, open world">
-<button id="mOff" aria-label="Offline o‘ynash" style="left:5.6%;top:52%;width:30.3%;height:12.4%"></button>
-<button id="mOn" aria-label="Online o‘ynash, avtomatik kirish" style="left:5.6%;top:67.6%;width:30.3%;height:13.4%"></button>
-<button id="mSet" aria-label="Sozlamalar" style="left:91.5%;top:3.2%;width:5.8%;height:10%"></button>
-</div><button id="go" hidden></button></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
-<script src="data.js?v=17"></script>
-<script src="buildings.js?v=17"></script>
-<script src="game.js?v=17"></script>
-<script src="roads.js?v=17"></script>
-<script src="look.js?v=17"></script>
-<script src="perf.js?v=17"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
-<script src="net.js?v=17"></script>
+<div id="start" aria-label="Bosh sahifa">
+  <div class="home-art">
+    <img src="menu.jpg" alt="Yunusobod Drive — Toshkent, Open World" draggable="false">
+    <button id="go" class="home-hit offline" aria-label="Offline o‘ynash"></button>
+    <button id="home-online" class="home-hit online" aria-label="Online o‘ynash"></button>
+    <button id="home-settings" class="home-hit settings" aria-label="Sozlamalar"></button>
+  </div>
+  <div class="home-mobile"><button type="button" data-home="go">Offline</button><button type="button" data-home="home-online">Online</button><button type="button" data-home="home-settings">Sozlamalar</button></div>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="data.js?v=20"></script>
+<script src="buildings.js?v=20"></script>
+<script src="game.js?v=20"></script>
+<script src="roads.js?v=20"></script>
+<script src="look.js?v=20"></script>
+<script src="perf.js?v=20"></script>
+<script src="net.js?v=20"></script>
+<script src="home.js?v=20"></script>
+<script src="controls.js?v=20"></script>
 </body>
 </html>
