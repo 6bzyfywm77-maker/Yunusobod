@@ -462,7 +462,7 @@ if('ontouchstart' in window){const B_='calc(22px + env(safe-area-inset-bottom))'
   b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down()};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>rel&&rel();b.oncontextmenu=e=>e.preventDefault();document.body.append(b)};
  const hold=(c,l,css)=>pad(l,css,()=>keys[c]=true,()=>keys[c]=false);
  const sp_=document.createElement('div'),kn=document.createElement('div');sp_.id='steer';kn.textContent='◀  ▶';sp_.append(kn);document.body.append(sp_);
- let sid=null,sx=0;const R_=58,set_=dx=>{const u=Math.max(-1,Math.min(1,dx/R_));keys.ax=-Math.sign(u)*Math.pow(Math.abs(u),1.35);kn.style.transform='translateX('+u*R_+'px)'};
+ let sid=null,sx=0;const R_=58,set_=dx=>{const u=Math.max(-1,Math.min(1,dx/R_));keys.ax=-Math.sign(u)*Math.pow(Math.abs(u),1.1);kn.style.transform='translateX('+u*R_+'px)'};
  sp_.onpointerdown=e=>{e.preventDefault();sid=e.pointerId;sx=e.clientX;sp_.setPointerCapture(sid);set_(0)};
  sp_.onpointermove=e=>{if(e.pointerId===sid)set_(e.clientX-sx)};
  sp_.onpointerup=sp_.onpointercancel=sp_.onlostpointercapture=e=>{if(e.pointerId!==sid)return;sid=null;keys.ax=0;kn.style.transform='none'};
