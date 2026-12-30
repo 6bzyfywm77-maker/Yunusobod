@@ -8,7 +8,7 @@ const sky=cv(1024,512,g=>{g.fillStyle='#c9ced3';g.fillRect(0,0,1024,512);for(let
 const parts=[[],[]],up=new THREE.Vector3(0,1,0),branch=(k,a,d,len,r0,r1)=>{const b=a.clone().addScaledVector(d,len),g=new THREE.CylinderGeometry(r1,r0,len,5,1,true).toNonIndexed();g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up,d)));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);parts[k].push(g);return b};
 const grow=(a,d,len,r,n)=>{const b=branch(1,a,d,len,r,r*.6);if(n)for(let i=0;i<3;i++){const e=d.clone().add(new THREE.Vector3(R_()-.5,R_()*.5-.1,R_()-.5).multiplyScalar(1.6)).normalize();grow(b,e,len*.72,r*.55,n-1)}};
 const base=new THREE.Vector3(0,-1.5,0);branch(0,base,up,1.3,.27,.24);const top=branch(1,new THREE.Vector3(0,-.2,0),up,2.4,.24,.17);
-for(let i=0;i<4;i++)grow(top,new THREE.Vector3(Math.cos(i*1.6),1.1,Math.sin(i*1.6)).normalize(),1.9,.12,3);
+for(let i=0;i<4;i++)grow(top,new THREE.Vector3(Math.cos(i*1.6),1.1,Math.sin(i*1.6)).normalize(),1.9,.12,2);
 const P=[],N=[],U=[],tree=new THREE.BufferGeometry();let at=0;parts.forEach((l,k)=>{const s=at;for(const g of l){P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);U.push(...g.attributes.uv.array);at+=g.attributes.position.count}tree.addGroup(s,at-s,k)});
 tree.setAttribute('position',new THREE.Float32BufferAttribute(P,3));tree.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));tree.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
 const mats=[new THREE.MeshLambertMaterial({color:0xcfccc4}),new THREE.MeshLambertMaterial({color:0x5c5248})];
