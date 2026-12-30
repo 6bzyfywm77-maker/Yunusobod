@@ -1,8 +1,8 @@
 // Wheel groups are baked from the bundled GLBs. No runtime mesh analysis.
 window.YDWheelRig=function(body,index){
- const scale=index===1?[.93,.95,.967]:[.94,.95,.962],name=index===1?'cobalt':'nexia';
+ const scale=index===2?[.93,.95,.967]:[.94,.95,.962],name=index===2?'cobalt':'nexia';
  body.children[0].scale.multiply(new THREE.Vector3(...scale));body.updateMatrixWorld(true);
- const centers=index===1?[[.77,.33,1.43],[.77,.33,-1.39]]:[[.74,.31,1.36],[.74,.31,-1.22]];
+ const centers=index===2?[[.77,.33,1.43],[.77,.33,-1.39]]:[[.74,.31,1.36],[.74,.31,-1.22]];
  const wheels=[];for(const [X,Y,Z] of centers)for(const side of [-1,1]){
   const hub=new THREE.Group(),spin=new THREE.Group();hub.position.set(side*X*scale[0],Y*scale[1],Z*scale[2]);hub.add(spin);wheels.push({hub,spin,front:Z>0});
  }
