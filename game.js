@@ -406,8 +406,8 @@ float fbm(vec3 p){return .5*vn(p)+.3*vn(p*2.7)+.2*vn(p*7.1);}
 for(const ty of types){const w=ty.mat[0],c=document.createElement('canvas'),g=c.getContext('2d');c.width=w.map.image.width;c.height=w.map.image.height;g.filter='grayscale(1)';g.drawImage(w.roughnessMap.image,0,0);g.globalAlpha=.35;g.drawImage(w.map.image,0,0);w.normalMap=normalFrom(c,3);noisy(w,.55,.45,1)}noisy(cornice,.3,1.3,1);
 for(const m of[roadM[0],roadM[1],roadM[2]])noisy(m,.6,.18);
 S.traverse(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width>500)noisy(o.material,.8,.09)});
-const cubeRT=new THREE.WebGLCubeRenderTarget(128,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),cubeCam=new THREE.CubeCamera(.5,900,cubeRT);let frameN=0;
-me.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.isMeshStandardMaterial){m.envMap=cubeRT.texture;m.envMapIntensity=1.2;m.needsUpdate=true}});
+// HDR environment reflections use the shared prefiltered sky.
+me.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.isMeshStandardMaterial){m.envMap=null;m.envMapIntensity=1.2;m.needsUpdate=true}});
 addEventListener('resize',()=>{IC.aspect=innerWidth/viewH();IC.updateProjectionMatrix();C.aspect=innerWidth/viewH();C.updateProjectionMatrix();R.setSize(innerWidth,viewH())});
 $('go').onclick=()=>{$('start').remove();on=true};
 const M=$('map').getContext('2d');
@@ -654,8 +654,7 @@ function autoQuality(dt){if(!on||document.hidden||dt>.5)return;slowT+=dt;slowN++
   vol.gain.setTargetAtTime(on&&!foot?(load?.085:.035):0,t,.07);
   roadNoise.gain.setTargetAtTime(on&&!foot?Math.min(.18,Math.abs(v)/220):0,t,.12);
  }
- // jonli aks: har 3-kadrda mashina atrofidagi muhit suratga olinadi
- if(!foot && now>=frameN && cfg.sky){frameN=now+(TOUCH||window.LOAD?6000:3000);me.visible=false;mirror.visible=false;cubeCam.position.set(me.position.x,1.6,me.position.z);cubeCam.update(R,S);me.visible=true}
+ // Akslar umumiy HDR muhitidan olinadi.
  winter(night,d,tx,tz);
  fxFrame();
  if(window.YDVisual)YDVisual.tick(tod,rain,C.position.x,C.position.z,now,!!cfg.pt);
