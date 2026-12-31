@@ -35,22 +35,30 @@ hornB.onpointerdown=e=>{e.preventDefault();horn()};
 addEventListener('keydown',e=>{if(document.getElementById('start')||e.repeat)return;if(e.code==='KeyH')horn();if(e.code==='Enter'&&room){e.preventDefault();openChat(true);inp.focus()}});
 homeB.onclick=()=>{if(peer)peer.destroy();location.reload()};
 // boshqa o'yinchilar mashinasi (soyasiz, yengil)
-const car=()=>{const keep=me.userData;me.userData={};const g=new THREE.Group();for(const o of[keep.body,...keep.wheels.map(w=>w.hub)])g.add(o.clone(true));me.userData=keep;g.traverse(o=>o.castShadow=false);S.add(g);return g};
+function model(o,i){if(o.want===i)return;o.want=i;
+ if(!window.YDModels){o.want=-1;return}
+ YDModels.create(i).then(v=>{if(o.want!==i||!o.g.parent)return;
+  if(o.car)o.g.remove(o.car.group);o.car=v;o.model=i;o.g.add(v.group);v.group.traverse(q=>q.castShadow=false);
+  YDFeedback.lights(v.body,o.state);}).catch(()=>{if(o.want===i)o.want=-1});
+}
 const got=(m,from,host)=>{if(!m||m.i===id)return;if(host)send(m,from);
  if(m.t==='c')return msg_('Mehmon '+String(m.i).slice(0,4)+': '+String(m.m).slice(0,120));
  let o=others.get(m.i);
  if(m.t==='h'){if(o&&Math.hypot(o.x-x,o.z-z)<120)beep(.06);return}
- if(![m.x,m.z,m.a].every(Number.isFinite))return;const now=performance.now();
- if(!o){if(others.size>=24)return;o={g:car(),x:m.x,z:m.z,vx:0,vz:0,at:now};o.g.position.set(m.x,0,m.z);others.set(m.i,o)}
+ if(m.t!=='s'||![m.x,m.z,m.a].every(Number.isFinite))return;const now=performance.now();
+ if(!o){if(others.size>=24)return;const g=new THREE.Group();S.add(g);o={g,car:null,want:-1,x:m.x,z:m.z,vx:0,vz:0,at:now};o.g.position.set(m.x,0,m.z);others.set(m.i,o)}
  else{const dt=Math.max(.05,(now-o.at)/1000);o.vx=(m.x-o.x)/dt;o.vz=(m.z-o.z)/dt}
- Object.assign(o,{x:m.x,z:m.z,a:m.a,p:m.p,at:now})};
+ Object.assign(o,{x:m.x,z:m.z,a:m.a,p:m.p,at:now,state:{brake:m.b===true,reverse:m.r===true,lights:m.l===true}});
+ model(o,Number.isInteger(m.c)&&m.c>=0&&m.c<3?m.c:0);if(o.car)YDFeedback.lights(o.car.body,o.state)};
 let last=performance.now();
 (function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!drag&&Date.now()>freeAt){const k=Math.max(0,1-dt*3);look.a=Math.atan2(Math.sin(look.a),Math.cos(look.a))*k;look.h*=k}
  for(const [i,o] of others){const age=(now-o.at)/1000;if(age>5){S.remove(o.g);others.delete(i);continue}
-  const p=o.g.position,lead=Math.min(age,.25),k=1-Math.exp(-dt*12),tx=o.x+o.vx*lead,tz=o.z+o.vz*lead;
+  const p=o.g.position,oldX=p.x,oldZ=p.z,lead=Math.min(age,.25),k=1-Math.exp(-dt*12),tx=o.x+o.vx*lead,tz=o.z+o.vz*lead;
   if(Math.hypot(tx-p.x,tz-p.z)>30)p.set(tx,0,tz);else{p.x+=(tx-p.x)*k;p.z+=(tz-p.z)*k}
-  o.g.rotation.y+=Math.atan2(Math.sin(o.a-o.g.rotation.y),Math.cos(o.a-o.g.rotation.y))*k}
+  o.g.rotation.y+=Math.atan2(Math.sin(o.a-o.g.rotation.y),Math.cos(o.a-o.g.rotation.y))*k;
+  if(o.car){const dist=(p.x-oldX)*Math.sin(o.g.rotation.y)+(p.z-oldZ)*Math.cos(o.g.rotation.y);
+   if(Math.abs(dist)<5)for(const w of o.car.wheels)if(w.spin)w.spin.rotation.x+=dist/(YDPhysics.profiles[o.model??o.want]?.radius||.32)} }
  requestAnimationFrame(frame)})(last);
 // mikrofon: har bir o'yinchiga to'g'ridan-to'g'ri ovoz
 const mic_=v=>{micB.innerHTML=svg(v?'mic':'micOff');micB.classList.toggle('on',v);micB.classList.toggle('off',!v)};
@@ -63,7 +71,7 @@ const wire=(c,host)=>{c.on('open',()=>conns.add(c));c.on('data',m=>got(m,c,host)
 const count=s=>{$_('#count span').textContent=s};
 // hamma bitta umumiy xonaga kiradi: birinchi kirgan mezbon bo'ladi
 let again,n=0;const retry=()=>{count('…');clearTimeout(again);clearInterval(timer);again=setTimeout(()=>{if(peer)peer.destroy();join()},1500+Math.random()*2500)};
-const start=()=>{clearInterval(timer);count('1');timer=setInterval(()=>{if(conns.size)send({t:'s',i:id,p:peer.id,x:+x.toFixed(2),z:+z.toFixed(2),a:+a.toFixed(3)});if(++n%12===0){count(others.size+1);ring()}},90)};
+const start=()=>{clearInterval(timer);count('1');timer=setInterval(()=>{if(conns.size)send({t:'s',i:id,p:peer.id,x:+x.toFixed(2),z:+z.toFixed(2),a:+a.toFixed(3),c:window.YD_CAR_INDEX||0,b:!!window.YD_DRIVE_LIGHTS?.brake,r:!!window.YD_DRIVE_LIGHTS?.reverse,l:!!window.YD_DRIVE_LIGHTS?.lights});if(++n%12===0){count(others.size+1);ring()}},90)};
 function join(){const hid='yunusobod-drive-hamma';conns.clear();calls.clear();count('…');
  peer=new Peer(hid);hear(peer);peer.on('connection',c=>wire(c,true));peer.on('open',start);
  peer.on('error',e=>{if(e.type==='peer-unavailable')return;if(e.type!=='unavailable-id')return retry();
