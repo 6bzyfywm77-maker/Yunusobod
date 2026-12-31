@@ -107,7 +107,9 @@ function flat(b,a,y,col,scale=5){const v=a.map(p=>new THREE.Vector2(...p));for(c
 function build(t){const g=new THREE.Group(),w=[batch(),batch(),batch(),batch()],r=batch(),rt=batch(),s=batch(),l=[batch(),batch(),batch()],white=new THREE.Color(0xffffff);
  for(const entry of t.b){
   const [rawH,k,c,name,a]=entry,modern=modernSet.has(entry);
-  const h=k===0?Math.max(rawH*1.10,4.6):rawH;
+  // Replace the mapped tower footprint with the full-height model.
+  if(a.length>3&&Math.min(...a.map(p=>p[0]))< -863.2&&Math.max(...a.map(p=>p[0]))> -863.2&&Math.min(...a.map(p=>p[1]))<1606.35&&Math.max(...a.map(p=>p[1]))>1606.35&&Math.max(...a.map(p=>p[0]))-Math.min(...a.map(p=>p[0]))>65)continue;
+  const h=k===0?Math.max(rawH*1.16,5.2):rawH*1.04;
   const color=srgb(modern?0xe6e8e8:colors[c]),rc=srgb(roofs[c%roofs.length]),floors=Math.max(1,Math.round(rawH/3.1)),fh=h/floors;
   let face=0,score=Infinity;const winding=a.reduce((v,p,i)=>{const q=a[(i+1)%a.length];return v+p[0]*q[1]-q[0]*p[1]},0)>0?1:-1;
   for(let i=0;i<a.length;i++){const p=a[i],q=a[(i+1)%a.length],x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,d=near(x,z)[0];if(d<score){score=d;face=i}}
@@ -120,12 +122,12 @@ function build(t){const g=new THREE.Group(),w=[batch(),batch(),batch(),batch()],
     quad(s,[A[0],y,A[1]],[B[0],y,B[1]],[B[0],Y,B[1]],[A[0],Y,A[1]],1,1,white,winding>0?[U,v,u,v,u,V,U,V]:[u,v,U,v,U,V,u,V])}
   }
   
-  if(modern){
+  if(modern||(k===1&&h>=6)){
     const p=a[face],q=a[(face+1)%a.length],dx=q[0]-p[0],dz=q[1]-p[1],len=Math.hypot(dx,dz)||1;
-    const nx=dz/len*winding,nz=-dx/len*winding,trim=srgb(0x9da5a8);
+    const nx=dz/len*winding,nz=-dx/len*winding,trim=srgb(modern?0x9da5a8:colors[c]);
     for(let f=1;f<=floors;f++){
       const y=f*fh+.05,A=[p[0],y,p[1]],B=[q[0],y,q[1]];
-      const C=[q[0]+nx*.38,y,q[1]+nz*.38],D=[p[0]+nx*.38,y,p[1]+nz*.38];
+      const C=[q[0]+nx*(modern ? .38 : .22),y,q[1]+nz*(modern ? .38 : .22)],D=[p[0]+nx*.38,y,p[1]+nz*.38];
       quad(r,A,B,C,D,len/3,1,trim);
       quad(r,D,C,[C[0],y-.13,C[2]],[D[0],y-.13,D[2]],len/3,1,trim);
     }

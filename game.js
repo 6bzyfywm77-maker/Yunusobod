@@ -14,7 +14,7 @@ const R=new THREE.WebGLRenderer({antialias:!TOUCH,logarithmicDepthBuffer:false,p
 R.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1:1.25));R.setSize(innerWidth,viewH());document.body.prepend(R.domElement);
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const S=new THREE.Scene();const sk=document.createElement('canvas');sk.width=2;sk.height=256;{const g=sk.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3f7fc4');gr.addColorStop(.55,'#cfe4f2');g.fillStyle=gr;g.fillRect(0,0,2,256)}S.background=new THREE.CanvasTexture(sk);S.fog=new THREE.Fog(0xcfe4f2,220,750);
-const C=new THREE.PerspectiveCamera(65,innerWidth/viewH(),.5,900);
+const C=new THREE.PerspectiveCamera(65,innerWidth/viewH(),.5,2600);
 S.add(new THREE.HemisphereLight(0xffffff,0x667755,1));
 const sun=new THREE.DirectionalLight(0xfff2d0,.5);sun.position.set(50,90,20);S.add(sun);
 function box(w,h,d,c,x,y,z,p=S){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);p.add(m);return m}
@@ -449,7 +449,7 @@ const solids=new Map();
 for(const c of lots.values())for(const [ty,list] of c){const q=ty.geo.parameters||{},isB=Array.isArray(ty.mat);if(!isB&&ty!==trunk&&ty!==pole)continue;
  for(const [px,pz,ry] of list){const o=isB?{px,pz,c:Math.cos(ry),s:Math.sin(ry),w:q.width/2,d:q.depth/2}:{px,pz,r:ty===trunk?.4:.2},k=Math.floor(px/40)+','+Math.floor(pz/40);solids.has(k)?solids.get(k).push(o):solids.set(k,[o])}}
 for(const [lx,lz,w,d] of[[0,0,11,7],[-6.5,9.8,4.5,.1],[6.5,9.8,4.5,.1]]){const [px,pz]=SCH.W(lx,lz),o={px,pz,c:Math.cos(SCH.ry),s:Math.sin(SCH.ry),w,d},k=Math.floor(px/40)+','+Math.floor(pz/40);solids.has(k)?solids.get(k).push(o):solids.set(k,[o])}
-function hit(px,pz,r){if(window.CITY?.blocked(px,pz,r)||window.STREET_WALLS?.blocked(px,pz,r))return true;const cx=Math.floor(px/40),cz=Math.floor(pz/40);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of solids.get((cx+i)+','+(cz+j))||[]){const dx=px-o.px,dz=pz-o.pz;
+function hit(px,pz,r){if(window.CITY?.blocked(px,pz,r)||window.STREET_WALLS?.blocked(px,pz,r)||window.YD_ARCH?.blocked(px,pz,r))return true;const cx=Math.floor(px/40),cz=Math.floor(pz/40);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of solids.get((cx+i)+','+(cz+j))||[]){const dx=px-o.px,dz=pz-o.pz;
  if(o.r){if(Math.hypot(dx,dz)<r+o.r)return true}else if(Math.abs(dx*o.c-dz*o.s)<o.w+r&&Math.abs(dx*o.s+dz*o.c)<o.d+r)return true}return false}
 const carHit=(px,pz,an)=>{const i=window.YD_CAR_INDEX||0,r=[.91,.86,.84][i],f=[1.46,1.37,1.32][i];return [f,0,-f].some(t=>hit(px+Math.sin(an)*t,pz+Math.cos(an)*t,r))};
 // ---- yo'l tarmog'i va eng qisqa yo'l (A*)
