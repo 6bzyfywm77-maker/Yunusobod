@@ -181,6 +181,39 @@ const SCH=(()=>{
  for(let x=-11;x<=11;x+=.45)if(Math.abs(x)>2)B_(.07,1.5,.07,0x151515,x,.75,9.8);
  for(const x of[-6.5,6.5])B_(9,.08,.08,0x151515,x,1.3,9.8);
  for(const x of[-5.2,2.3,4.85]){const t=new THREE.Mesh(crown.geo,crown.mat);t.position.set(x,.85,8.7);t.scale.set(.38,.4,.38);g.add(t)}
+ 
+  g.scale.y=1.08;
+  const concrete=new THREE.MeshStandardMaterial({color:0xa7a9a7,roughness:.88});
+  const metal=new THREE.MeshStandardMaterial({color:0x394b51,metalness:.55,roughness:.34});
+  const glazing=new THREE.MeshStandardMaterial({color:0x344f61,metalness:.52,roughness:.22});
+  const strip=new THREE.MeshStandardMaterial({color:0xf1d9a6,emissive:0xffcb83,emissiveIntensity:.3});
+  function part(w,h,d,x,y,z,mat){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);
+  }
+  for(const side of [-1,1]){
+    for(let z=-5.2;z<=4.9;z+=2.5)for(const y of [2.7,6.25]){
+      part(.14,2.25,1.86,side*11.02,y,z,metal);
+      part(.16,2.04,1.64,side*11.08,y,z,glazing);
+      part(.22,.10,1.95,side*11.10,y-1.12,z,concrete);
+      part(.19,.055,1.67,side*11.15,y+.17,z,metal);
+    }
+  }
+  part(22.5,.12,.22,0,8.55,7.12,metal);
+  part(4.3,.055,.09,0,3.84,8.85,strip);
+  for(const x of [-2.06,2.06])part(.11,3.9,.11,x,1.95,8.92,metal);
+  for(const x of [-7.3,7.3]){
+    part(2.3,.42,.65,x,.23,8.25,concrete);
+    part(2.08,.06,.48,x,.46,8.25,metal);
+  }
+  part(22.5,.06,2.5,0,.035,8.55,concrete);
+  for(const x of [-10.1,10.1]){
+    part(.42,.20,.42,x,.14,9.2,concrete);
+    part(.09,3.1,.09,x,1.65,9.2,metal);
+    part(.42,.10,.38,x,3.21,9.2,metal);
+    part(.32,.035,.28,x,3.15,9.2,strip);
+  }
+
  const sp=W(0,16);return{W,ry,door:W(0,8.5),spawn:[sp[0],sp[1],ry+Math.PI]}})();
 // ---- maktab ichi
 const IS=new THREE.Scene();IS.background=new THREE.Color(0xf3ead8);IS.add(new THREE.HemisphereLight(0xffffff,0x776655,1));
@@ -375,9 +408,7 @@ function fx(d){tod=(tod+d*(keys.KeyT?3:1/90))%24;
  for(const c of cars){const u=c.userData,dx=c.position.x-u.prev.x,dz=c.position.z-u.prev.z,f=dx*Math.sin(c.rotation.y)+dz*Math.cos(c.rotation.y);u.prev.copy(c.position);
   c.visible=c===me||c.position.distanceTo(C.position)<260;
   for(const w of u.wheels){if(Math.abs(f)<5)w.spin.rotation.x+=f/(c===me?YDPhysics.profiles[window.YD_CAR_INDEX||0].radius:.32);if(c===me&&w.front)w.hub.rotation.y=foot?0:car_.delta}}
- me.userData.body.children.forEach(o=>{if(o.name==='stop')o.material.emissiveIntensity=!foot&&brake?4:dark?1.6:.25});
- const b=me.userData.body;for(const m of b.ydTail||[])m.emissiveIntensity=!foot&&brake?3.2:dark?.7:.08;
- for(const m of b.ydHead||[])m.emissiveIntensity=lit?2.4:0;
+
  drops.visible=rain;if(rain){drops.position.set(C.position.x,0,C.position.z);for(let i=1;i<rp.length;i+=3){rp[i]-=28*d;}for(let i=1;i<rp.length;i+=6)if(rp[i]<0){rp[i]+=25;rp[i+3]+=25}rg.attributes.position.needsUpdate=true}}
 addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat)rain=!rain});
 let start=null,sd=1e12;for(const p of major)for(let i=0;i+3<p.length;i+=2){const q=(p[i]+590)**2+(p[i+1]+670)**2;if(q<sd){sd=q;start=[p[i],p[i+1],Math.atan2(p[i+2]-p[i],p[i+3]-p[i+1])]}}
@@ -451,7 +482,7 @@ let nitro=100,boost=false,ac,osc,vol,engineH=[],roadNoise,engineFilter;
 const flames=[-1,1].map(s=>{const f=new THREE.Mesh(new THREE.ConeGeometry(.11,1.1,10).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x4db8ff,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));f.position.set(s*.45,.45,-2.8);f.visible=false;me.add(f);return f});
 const lamp2=new THREE.SpotLight(0xfff1d0,0,70,.55,.6,1);lamp2.position.set(0,1,2.2);lamp2.target.position.set(0,0,14);me.add(lamp2,lamp2.target);
 $('go').addEventListener('click',()=>{try{
- if(ac){ac.resume();return}ac=new AudioContext();engineFilter=ac.createBiquadFilter();engineFilter.type='lowpass';engineFilter.frequency.value=450;
+ if(ac){ac.resume();return}ac=new AudioContext();if(window.YDFeedback)YDFeedback.audio(ac);engineFilter=ac.createBiquadFilter();engineFilter.type='lowpass';engineFilter.frequency.value=450;
  vol=ac.createGain();vol.gain.value=0;engineFilter.connect(vol).connect(ac.destination);
  for(let h=1;h<=4;h++){const o=ac.createOscillator(),gain=ac.createGain();o.type=h===1?'triangle':'sine';gain.gain.value=[.65,.22,.10,.05][h-1];o.connect(gain).connect(engineFilter);o.start();engineH.push(o)}osc=engineH[0];
  const buffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),data=buffer.getChannelData(0);let last=0;
@@ -646,7 +677,11 @@ function autoQuality(dt){if(!on||document.hidden||dt>.5)return;slowT+=dt;slowN++
  lit=lights===null?night>.3||rain:lights;lamp2.intensity=lit?3.5:0;beam.visible=lit;for(const q of halos)q.visible=lit;headM.emissiveIntensity=lit?4.5:.15;for(const q of halos)q.scale.set(1.8,1.2,1);headM.opacity=lit?1:.4;
  for(const q of pools)q.visible=night>.4;blurM.uniforms.nt.value=night;for(const q of vols)q.visible=night>.3;lampVol.uniforms.p.value=(rain?.45:.3)*night;for(const q of carBeams)q.visible=lit;carVol.uniforms.p.value=(rain?.4:.28)*Math.max(night,rain?.6:.15);for(const q of lampGlow)q.visible=night>.3;lampGlowM.opacity=Math.min(1,night*1.2);
  for(const m of roadM){m.roughness=rain?.35:.92;m.envMapIntensity=rain?.42+.45*(1-night):.4*(1-night*.8)}
- const braking=keys.Space||keys.KeyS||keys.ArrowDown;me.children.forEach(o=>{if(o.name==='stop')o.visible=lit||!!braking&&!foot});
+ const back=!!(keys.KeyS||keys.ArrowDown),forward=!!(keys.KeyW||keys.ArrowUp);
+ const braking=on&&!foot&&((v>.25&&back)||(v<-.25&&forward)||(!!keys.Space&&Math.abs(v)>.1));
+ const reversing=on&&!foot&&(v<-.25||(Math.abs(v)<=.25&&car_.reverse&&back));
+ window.YD_DRIVE_LIGHTS={brake:!!braking,reverse:!!reversing,lights:!!lit};
+ if(window.YDFeedback)YDFeedback.lights(me.userData.body,window.YD_DRIVE_LIGHTS);
  for(const f of flames){f.visible=boost;f.scale.set(1,1,.7+Math.random()*.6)}
  if(vol&&ac){const t=ac.currentTime,load=!!(keys.KeyW||keys.ArrowUp),freq=car_.rpm/30;
   engineH.forEach((o,i)=>o.frequency.setTargetAtTime(freq*(i+1),t,.035));
@@ -656,6 +691,8 @@ function autoQuality(dt){if(!on||document.hidden||dt>.5)return;slowT+=dt;slowN++
  }
  // Akslar umumiy HDR muhitidan olinadi.
  winter(night,d,tx,tz);
+ if(window.YDFeedback){const p=YDPhysics.profiles[window.YD_CAR_INDEX||0];
+ YDFeedback.update(d,{x,z,a,speed:v,decel:car_.accel*Math.sign(v),slip:car_.lat,hand:!!keys.Space,wet:rain,active:on&&!foot&&!inside,sound:!!cfg.snd,track:p.track,rear:p.lr});}
  fxFrame();
  if(window.YDVisual)YDVisual.tick(tod,rain,C.position.x,C.position.z,now,!!cfg.pt);
  R.render(S,C);
