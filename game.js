@@ -402,7 +402,7 @@ function fx(d){tod=(tod+d*(keys.KeyT?3:1/90))%24;
  S.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.16+.46*day});
  R.toneMappingExposure=.76+.23*day*(rain?.8:1);if(window.SCENE_STARS)SCENE_STARS.material.opacity=Math.max(0,1-day*2)*.8;
  S.fog.color.copy(nightFog).lerp(dayFog,day).lerp(dusk,set*.5).multiplyScalar(wet+.2*(1-day));S.fog.far=rain?270:320;
- dome.material.color.setRGB(wet,wet,wet);
+ if(dome.material.color)dome.material.color.setRGB(wet,wet,wet);
  const dark=day<.5||rain;headM.emissiveIntensity=dark?2:.15;lamp.mat.color.setHex(dark?0xfff3c4:0x8a8a80);
  const brake=keys.Space||keys.KeyS||keys.ArrowDown,turn=Math.abs(keys.ax||0)>.3?Math.sign(keys.ax):(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0);
  for(const c of cars){const u=c.userData,dx=c.position.x-u.prev.x,dz=c.position.z-u.prev.z,f=dx*Math.sin(c.rotation.y)+dz*Math.cos(c.rotation.y);u.prev.copy(c.position);

@@ -127,8 +127,8 @@
   function updateSky(hour,wet,now) {
     const key=Math.floor(hour/2)+':'+Number(wet);
     if(key===envKey || now<nextUpdate) return;
-    const maps=makeSky(hour,wet,true);
-    if(maps.sky){
+    const maps=makeSky(hour,wet,!dome.material.isShaderMaterial);
+    if(maps.sky && !dome.material.isShaderMaterial){
       const previous=skyMap;skyMap=maps.sky;dome.material.map=skyMap;dome.material.needsUpdate=true;
       if(previous)previous.dispose();
     }
