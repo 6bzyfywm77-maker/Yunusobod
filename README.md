@@ -17,3 +17,9 @@ Internet kerak (Three.js CDN’dan yuklanadi).
 2. Settings → Pages → Deploy from a branch → `main`, `/ (root)`.
 
 Xarita: © OpenStreetMap contributors (ODbL).
+
+## Bino ma’lumotlari
+
+Yunusobod binolari OpenStreetMap konturlari va [Overture Maps Foundation](https://overturemaps.org/) 2026-12-16.0 binolar ma’lumotlari asosida ishlangan. Mavjud bo‘lsa, qavatlar soni, balandlik va tom atributlari qo‘llanadi. Konturlar kuchli geometrik moslik bilan solishtirilgan, yo‘llarga to‘g‘ri keladigan qo‘shimcha konturlar chiqarib tashlangan. Ma’lumot yetishmagan joylarda balandlik va fasadlar taxminiy. Bu fotogrammetrik nusxa emas.
+
+Manbalar va litsenziyalar: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Overture attribution](https://docs.overturemaps.org/attribution/), [Overture buildings schema](https://docs.overturemaps.org/schema/reference/buildings/building/).

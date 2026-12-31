@@ -61,7 +61,7 @@ walls.forEach((m,i)=>{m.emissive.set(0xffffff);m.emissiveMap=masks[i];m.emissive
 
   const candidates=city.buildings.map(b=>{
     const [x,z]=center(b[4]);return {b,x,z,d:Math.hypot(x+1313,z-1704)};
-  }).filter(q=>q.b[1]!==0&&q.b[0]>=10&&q.d>75&&q.d<850).sort((a,b)=>a.d-b.d);
+  }).filter(q=>!q.b[6]&&q.b[1]!==0&&q.b[0]>=10&&q.d>75&&q.d<850).sort((a,b)=>a.d-b.d);
   const modernSet=new Set(),sites=[];
   for(const q of candidates){if(sites.every(p=>Math.hypot(p.x-q.x,p.z-q.z)>45)){
     modernSet.add(q.b);sites.push(q);if(sites.length===12)break;
@@ -106,11 +106,11 @@ function mesh(b,mat,g){if(!b.p.length)return;const geo=new THREE.BufferGeometry(
 function flat(b,a,y,col,scale=5){const v=a.map(p=>new THREE.Vector2(...p));for(const t of THREE.ShapeUtils.triangulateShape(v,[])){const p=t.map(i=>[a[i][0],y,a[i][1]]),uv=t.flatMap(i=>[a[i][0]/scale,a[i][1]/scale]);tri(b,...p,uv,col)}}
 function build(t){const g=new THREE.Group(),w=[batch(),batch(),batch(),batch()],r=batch(),rt=batch(),s=batch(),l=[batch(),batch(),batch()],white=new THREE.Color(0xffffff);
  for(const entry of t.b){
-  const [rawH,k,c,name,a]=entry,modern=modernSet.has(entry);
+  const [rawH,k,c,name,a]=entry,style=entry[6]||{},modern=modernSet.has(entry);
   // Replace the mapped tower footprint with the full-height model.
   if(a.length>3&&Math.min(...a.map(p=>p[0]))< -863.2&&Math.max(...a.map(p=>p[0]))> -863.2&&Math.min(...a.map(p=>p[1]))<1606.35&&Math.max(...a.map(p=>p[1]))>1606.35&&Math.max(...a.map(p=>p[0]))-Math.min(...a.map(p=>p[0]))>65)continue;
-  const h=modern?Math.max(rawH*1.12,11):k===0?Math.max(rawH*1.16,5.2):rawH*1.04;
-  const color=srgb(modern?[0xd7dfe3,0xe1dcd0,0xd0d9dc,0xd2d8d6][c%4]:colors[c]),rc=srgb(roofs[c%roofs.length]),floors=Math.max(1,Math.round(rawH/3.1)),fh=h/floors;
+  const h=style.height||style.floors?rawH:modern?Math.max(rawH*1.12,11):k===0?Math.max(rawH*1.16,5.2):rawH*1.04;
+  const color=srgb(style.facade?parseInt(style.facade.slice(1),16):modern?[0xd7dfe3,0xe1dcd0,0xd0d9dc,0xd2d8d6][c%4]:colors[c]),rc=srgb(style.roofColor?parseInt(style.roofColor.slice(1),16):roofs[c%roofs.length]),floors=style.floors||Math.max(1,Math.round(rawH/3.1)),fh=h/floors;
   let face=0,score=Infinity;const winding=a.reduce((v,p,i)=>{const q=a[(i+1)%a.length];return v+p[0]*q[1]-q[0]*p[1]},0)>0?1:-1;
   for(let i=0;i<a.length;i++){const p=a[i],q=a[(i+1)%a.length],x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,d=near(x,z)[0];if(d<score){score=d;face=i}}
   for(let i=0;i<a.length;i++){const p=a[i],q=a[(i+1)%a.length],len=Math.hypot(q[0]-p[0],q[1]-p[1]);if(len<.1)continue;
@@ -161,9 +161,9 @@ function build(t){const g=new THREE.Group(),w=[batch(),batch(),batch(),batch()],
    }
   }
 
-  if(!modern&&k===0&&a.length===4&&h<6.5){
+  if(!modern&&a.length===4&&(style.roof==='hipped'||style.roof==='gabled'||(!style.roof&&k===0&&h<6.5))){
    let j=0;for(let i=1;i<4;i++)if(Math.hypot(a[(i+1)%4][0]-a[i][0],a[(i+1)%4][1]-a[i][1])>Math.hypot(a[(j+1)%4][0]-a[j][0],a[(j+1)%4][1]-a[j][1]))j=i;
-   const p=[0,1,2,3].map(i=>a[(i+j)%4]),mid=(u,v,f)=>[u[0]*(1-f)+v[0]*f,u[1]*(1-f)+v[1]*f],A=mid(p[0],p[3],.5),B=mid(p[1],p[2],.5),aa=mid(A,B,.23),bb=mid(A,B,.77),H=h+Math.min(2.1,Math.hypot(p[0][0]-p[3][0],p[0][1]-p[3][1])*.19);
+   const p=[0,1,2,3].map(i=>a[(i+j)%4]),mid=(u,v,f)=>[u[0]*(1-f)+v[0]*f,u[1]*(1-f)+v[1]*f],A=mid(p[0],p[3],.5),B=mid(p[1],p[2],.5),aa=style.roof==='gabled'?A:mid(A,B,.23),bb=style.roof==='gabled'?B:mid(A,B,.77),H=h+(style.roofHeight||Math.min(2.1,Math.hypot(p[0][0]-p[3][0],p[0][1]-p[3][1])*.19));
    const ctr=center(p),P=p.map(v=>[ctr[0]+(v[0]-ctr[0])*1.035,h+.05,ctr[1]+(v[1]-ctr[1])*1.035]),A3=[aa[0],H,aa[1]],B3=[bb[0],H,bb[1]];
    const tw=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1])/3,td=Math.hypot(p[3][0]-p[0][0],p[3][1]-p[0][1])/3,tc=new THREE.Color().setRGB(.78+c*.025,.76+c*.023,.72+c*.022);
    quad(rt,P[0],P[1],B3,A3,tw,td/2,tc);tri(rt,P[1],P[2],B3,[0,0,td,0,td/2,tw/3],tc);quad(rt,P[2],P[3],A3,B3,tw,td/2,tc);tri(rt,P[3],P[0],A3,[0,0,td,0,td/2,tw/3],tc);
