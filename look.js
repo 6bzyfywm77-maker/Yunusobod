@@ -25,22 +25,50 @@ for(let i=0;i<7;i++){let a=i*2.39996,b=[Math.cos(a)*(.9+rand()*.55),1.8+rand()*1
  branch([.09,.25+i*.22,0],b,.12,.047);
  for(let j=0;j<2;j++){const t=a+(j?1:-1)*.65;branch(b,[b[0]+Math.cos(t)*.65,b[1]+.65+rand()*.5,b[2]+Math.sin(t)*.65],.047,.018)}}
 function combine(gs){const p=[],n=[],u=[];for(const g of gs){p.push(...g.attributes.position.array);n.push(...g.attributes.normal.array);u.push(...g.attributes.uv.array)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));return g}
+// Original plane-tree leaf sprays, painted at leaf scale.
+const spray=canvas(512,512),sprayCtx=spray.getContext('2d'),leafPositions=[];
+function twig(x,y,angle,length,depth,width){
+ const ex=x+Math.cos(angle)*length,ey=y+Math.sin(angle)*length;
+ sprayCtx.strokeStyle=depth>1?'#66563a':'#78804b';sprayCtx.lineWidth=width;
+ sprayCtx.beginPath();sprayCtx.moveTo(x,y);sprayCtx.quadraticCurveTo((x+ex)/2+4,(y+ey)/2,ex,ey);sprayCtx.stroke();
+ const count=depth===0?7:5;
+ for(let j=1;j<=count;j++){
+  const t=j/(count+1),X=x+(ex-x)*t,Y=y+(ey-y)*t,side=j%2?1:-1;
+  leafPositions.push([X,Y,angle+side*(.72+rand()*.55),19+rand()*15]);
+ }
+ if(depth>0)for(const side of [-1,1])
+  twig(ex,ey,angle+side*(.43+rand()*.22),length*(.67+rand()*.10),depth-1,width*.62);
+}
+twig(253,495,-Math.PI/2,132,2,5);
+for(const side of [-1,1])twig(253,435,-Math.PI/2+side*.92,110,2,3);
+for(const [x,y,a,size] of leafPositions){
+ sprayCtx.save();sprayCtx.translate(x,y);sprayCtx.rotate(a+Math.PI/2);sprayCtx.scale(size,size);
+ const hue=76+rand()*26,lit=25+rand()*17;
+ const g=sprayCtx.createLinearGradient(-.55,-.8,.55,0);
+ g.addColorStop(0,'hsl('+(hue-5)+',42%,'+(lit+7)+'%)');
+ g.addColorStop(1,'hsl('+hue+',45%,'+(lit-5)+'%)');
+ sprayCtx.fillStyle=g;sprayCtx.beginPath();sprayCtx.moveTo(0,0);
+ for(const [X,Y] of [[-.18,-.13],[-.52,-.22],[-.40,-.40],[-.63,-.63],[-.28,-.58],[-.24,-.82],[0,-1.03],[.24,-.82],[.28,-.58],[.63,-.63],[.40,-.40],[.52,-.22],[.18,-.13],[0,0]])sprayCtx.lineTo(X,Y);
+ sprayCtx.closePath();sprayCtx.fill();sprayCtx.strokeStyle='rgba(191,194,111,.46)';sprayCtx.lineWidth=.025;
+ sprayCtx.beginPath();sprayCtx.moveTo(0,0);sprayCtx.lineTo(0,-.9);sprayCtx.moveTo(0,-.34);sprayCtx.lineTo(-.43,-.58);sprayCtx.moveTo(0,-.34);sprayCtx.lineTo(.43,-.58);sprayCtx.stroke();sprayCtx.restore();
+}
+const leafTex=new THREE.CanvasTexture(spray);leafTex.encoding=THREE.sRGBEncoding;leafTex.anisotropy=4;
 const trunk=combine(pieces),cards=[],base=new THREE.PlaneGeometry(1,1).toNonIndexed(),obj=new THREE.Object3D();
-for(let i=0;i<95;i++){const a=i*2.39996,r=Math.sqrt(rand())*2.0,y=(rand()-.5)*2.8*(1-r/3.4);
- obj.position.set(Math.cos(a)*r,y,Math.sin(a)*r);obj.rotation.set((rand()-.5)*1.7,rand()*Math.PI*2,(rand()-.5)*2.1);
- const sz=1.2+rand()*.9;obj.scale.set(sz,sz*.94,1);obj.updateMatrix();
+for(let i=0;i<135;i++){
+ const a=i*2.39996,r=Math.sqrt(rand())*2.15,y=(rand()-.5)*3.1*(1-r/3.7);
+ obj.position.set(Math.cos(a)*r,y,Math.sin(a)*r);
+ obj.rotation.set((rand()-.5)*1.8,rand()*Math.PI*2,(rand()-.5)*2.1);
+ const sz=1.1+rand()*.85;obj.scale.set(sz,sz,1);obj.updateMatrix();
  const g=base.clone().applyMatrix4(obj.matrix),n=obj.position.clone().add(new THREE.Vector3(0,1.7,0)).normalize();
- for(let j=0;j<g.attributes.normal.count;j++)g.attributes.normal.setXYZ(j,n.x,n.y,n.z);cards.push(g)}
-const canopy=combine(cards),leafCanvas=canvas(256,384),leafTex=new THREE.CanvasTexture(leafCanvas);
-leafTex.encoding=THREE.sRGBEncoding;const lg=leafCanvas.getContext('2d');lg.drawImage(crown.mat.map.image,0,0,256,384);
-const leafMat=new THREE.MeshLambertMaterial({map:leafTex,color:0xc0c7ad,alphaTest:.3,side:THREE.DoubleSide});
-Promise.all(['leaves_diff','leaves_alpha'].map(n=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src='scene/'+n+'.jpg'}))).then(([d,a])=>{
- const ac=canvas(256,384),ag=ac.getContext('2d');lg.clearRect(0,0,256,384);lg.drawImage(d,0,0,d.width*.59,d.height,0,0,256,384);ag.drawImage(a,0,0,a.width*.59,a.height,0,0,256,384);
- const p=lg.getImageData(0,0,256,384),m=ag.getImageData(0,0,256,384);
- for(let y=0;y<384;y++)for(let x=0;x<256;x++){let k=(y*256+x)*4,edge=Math.min(1,x/22,(255-x)/22,y/25,(383-y)/25);p.data[k+3]=Math.round(m.data[k+1]*Math.max(0,edge))}
- lg.putImageData(p,0,0);leafTex.needsUpdate=true;
-}).catch(()=>{});
+ for(let j=0;j<g.attributes.normal.count;j++)g.attributes.normal.setXYZ(j,n.x,n.y,n.z);
+ cards.push(g);
+}
+const canopy=combine(cards),leafMat=new THREE.MeshLambertMaterial({
+ map:leafTex,color:0xffffff,alphaTest:.28,side:THREE.DoubleSide
+});
 const shrub=combine(cards.slice(0,24));shrub.scale(.34,.34,.34);
+
+
 window.URBAN_FOLIAGE={geo:canopy,shrub,mat:leafMat};
 const M=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),col=new THREE.Color();
 S.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry===crown.geo){o.geometry=shrub;o.material=leafMat;o.scale.set(1,1,1);o.position.y=.72;return}

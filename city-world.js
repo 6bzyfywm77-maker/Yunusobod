@@ -61,10 +61,10 @@ walls.forEach((m,i)=>{m.emissive.set(0xffffff);m.emissiveMap=masks[i];m.emissive
 
   const candidates=city.buildings.map(b=>{
     const [x,z]=center(b[4]);return {b,x,z,d:Math.hypot(x+1313,z-1704)};
-  }).filter(q=>q.b[1]!==0&&q.b[0]>=7&&q.d>75&&q.d<850).sort((a,b)=>a.d-b.d);
+  }).filter(q=>q.b[1]!==0&&q.b[0]>=10&&q.d>75&&q.d<850).sort((a,b)=>a.d-b.d);
   const modernSet=new Set(),sites=[];
   for(const q of candidates){if(sites.every(p=>Math.hypot(p.x-q.x,p.z-q.z)>45)){
-    modernSet.add(q.b);sites.push(q);if(sites.length===2)break;
+    modernSet.add(q.b);sites.push(q);if(sites.length===12)break;
   }}
   const modernMap=texture(canvas(256,256,g=>{
     g.fillStyle='#bfc4c5';g.fillRect(0,0,256,256);
@@ -109,8 +109,8 @@ function build(t){const g=new THREE.Group(),w=[batch(),batch(),batch(),batch()],
   const [rawH,k,c,name,a]=entry,modern=modernSet.has(entry);
   // Replace the mapped tower footprint with the full-height model.
   if(a.length>3&&Math.min(...a.map(p=>p[0]))< -863.2&&Math.max(...a.map(p=>p[0]))> -863.2&&Math.min(...a.map(p=>p[1]))<1606.35&&Math.max(...a.map(p=>p[1]))>1606.35&&Math.max(...a.map(p=>p[0]))-Math.min(...a.map(p=>p[0]))>65)continue;
-  const h=k===0?Math.max(rawH*1.16,5.2):rawH*1.04;
-  const color=srgb(modern?0xe6e8e8:colors[c]),rc=srgb(roofs[c%roofs.length]),floors=Math.max(1,Math.round(rawH/3.1)),fh=h/floors;
+  const h=modern?Math.max(rawH*1.12,11):k===0?Math.max(rawH*1.16,5.2):rawH*1.04;
+  const color=srgb(modern?[0xd7dfe3,0xe1dcd0,0xd0d9dc,0xd2d8d6][c%4]:colors[c]),rc=srgb(roofs[c%roofs.length]),floors=Math.max(1,Math.round(rawH/3.1)),fh=h/floors;
   let face=0,score=Infinity;const winding=a.reduce((v,p,i)=>{const q=a[(i+1)%a.length];return v+p[0]*q[1]-q[0]*p[1]},0)>0?1:-1;
   for(let i=0;i<a.length;i++){const p=a[i],q=a[(i+1)%a.length],x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,d=near(x,z)[0];if(d<score){score=d;face=i}}
   for(let i=0;i<a.length;i++){const p=a[i],q=a[(i+1)%a.length],len=Math.hypot(q[0]-p[0],q[1]-p[1]);if(len<.1)continue;
@@ -131,6 +131,34 @@ function build(t){const g=new THREE.Group(),w=[batch(),batch(),batch(),batch()],
       quad(r,A,B,C,D,len/3,1,trim);
       quad(r,D,C,[C[0],y-.13,C[2]],[D[0],y-.13,D[2]],len/3,1,trim);
     }
+  }
+
+  // Projecting sills, balcony slabs and rails on the street-facing elevations.
+  if(!modern&&h>=4.5){
+   const p=a[face],q=a[(face+1)%a.length],dx=q[0]-p[0],dz=q[1]-p[1],len=Math.hypot(dx,dz);
+   if(len>4){
+    const nx=dz/len*winding,nz=-dx/len*winding,bays=Math.max(1,Math.round(len/3.2));
+    const at=(u,y,d)=>[p[0]+dx*u+nx*d,y,p[1]+dz*u+nz*d];
+    const trim=srgb(0xc5b69e),rail=srgb(0x555c5a),slab=srgb(0xb0a99a);
+    for(let f=0;f<Math.min(floors,7);f++)for(let j=0;j<bays;j++){
+     if(bays>9&&j%2)continue;
+     const u=(j+.24)/bays,U=(j+.76)/bays,y=f*fh+.05+fh*.18;
+     quad(r,at(u-.03/bays,y,0),at(U+.03/bays,y,0),at(U+.03/bays,y,.24),at(u-.03/bays,y,.24),1,1,trim);
+     quad(r,at(u-.03/bays,y,.24),at(U+.03/bays,y,.24),at(U+.03/bays,y-.10,.24),at(u-.03/bays,y-.10,.24),1,1,trim);
+     if(k===1&&f>0&&(j+f)%3===0&&len/bays>2.3){
+      const A=(j+.12)/bays,B=(j+.88)/bays,Y=y-.07,D=.82;
+      quad(r,at(A,Y,0),at(B,Y,0),at(B,Y,D),at(A,Y,D),1,1,slab);
+      quad(r,at(A,Y,D),at(B,Y,D),at(B,Y-.14,D),at(A,Y-.14,D),1,1,slab);
+      quad(r,at(A,Y+.82,D),at(B,Y+.82,D),at(B,Y+.87,D),at(A,Y+.87,D),1,1,rail);
+      for(let v=0;v<=4;v++){
+       const t=A+(B-A)*v/4,e=.025/len;
+       quad(r,at(t-e,Y,D),at(t+e,Y,D),at(t+e,Y+.85,D),at(t-e,Y+.85,D),1,1,rail);
+      }
+      quad(r,at(A,Y+.82,0),at(A,Y+.82,D),at(A,Y+.87,D),at(A,Y+.87,0),1,1,rail);
+      quad(r,at(B,Y+.82,0),at(B,Y+.82,D),at(B,Y+.87,D),at(B,Y+.87,0),1,1,rail);
+     }
+    }
+   }
   }
 
   if(!modern&&k===0&&a.length===4&&h<6.5){

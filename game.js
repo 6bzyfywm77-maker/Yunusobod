@@ -28,7 +28,7 @@ for(const [w,n,p] of roads){
   const x1=p[i],z1=p[i+1],x2=p[i+2],z2=p[i+3],l=Math.hypot(x2-x1,z2-z1),ux=(x2-x1)/(l||1)*rw/3,uz=(z2-z1)/(l||1)*rw/3;
   if(w>=8)quad(walk,x1-ux,z1-uz,x2+ux,z2+uz,rw+6,.02);
   quad(w>=8?big:thin,x1-ux,z1-uz,x2+ux,z2+uz,rw,w>=8?.06+rw/1000:.04);
-  if(w>=10)for(let t=0;t+4<l;t+=12){const f=t/l,g=(t+4)/l;quad(line,x1+(x2-x1)*f,z1+(z2-z1)*f,x1+(x2-x1)*g,z1+(z2-z1)*g,.3,.12)}
+  if(w>=10&&w<13)for(let t=0;t+4<l;t+=12){const f=t/l,g=(t+4)/l;quad(line,x1+(x2-x1)*f,z1+(z2-z1)*f,x1+(x2-x1)*g,z1+(z2-z1)*g,.3,.12)}
   const s=[x1,z1,x2,z2,rw,n];
   for(let cx=Math.floor((Math.min(x1,x2)-20)/50);cx<=Math.floor((Math.max(x1,x2)+20)/50);cx++)for(let cz=Math.floor((Math.min(z1,z2)-20)/50);cz<=Math.floor((Math.max(z1,z2)+20)/50);cz++){const k=cx+','+cz;cell.has(k)?cell.get(k).push(s):cell.set(k,[s])}
  }
@@ -149,10 +149,10 @@ function put(type,px,pz,ry){
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 for(const [w,n,p] of roads)for(let i=0;i+3<p.length;i+=2){
  const dx=p[i+2]-p[i],dz=p[i+3]-p[i+1],l=Math.hypot(dx,dz);if(!l)continue;const ux=dx/l,uz=dz/l,ry=Math.atan2(-uz,ux);
- for(let t=7;t<l;t+=13)for(const side of[1,-1]){
+ for(let t=7;t<l;t+=10)for(const side of[1,-1]){
   const px=p[i]+ux*t,pz=p[i+1]+uz*t;
-  if(w>=8&&rnd()<.7){const o=side*(w/2+3.5),tx=px+uz*o,tz=pz-ux*o;if(near(tx,tz)[0]>1.5){put(trunk,tx,tz,0);put(crown,tx,tz,rnd()*6)}}
-  if(w>=10&&rnd()<.45){const o=side*(w/2+1.6),lx=px+uz*o+ux*8,lz=pz-ux*o+uz*8;if(near(lx,lz)[0]>.5){put(pole,lx,lz,0);put(lamp,lx,lz,ry+Math.PI/2)}}
+  if(w>=8&&rnd()<.88){const o=side*(w*.75+2.1),tx=px+uz*o,tz=pz-ux*o;if(near(tx,tz)[0]>1.5){put(trunk,tx,tz,0);put(crown,tx,tz,rnd()*6)}}
+  if(w>=10&&rnd()<.45){const o=side*(w*.75+.9),lx=px+uz*o+ux*8,lz=pz-ux*o+uz*8;if(near(lx,lz)[0]>.5){put(pole,lx,lz,0);put(lamp,lx,lz,ry+Math.PI/2)}}
   const type=types[w>=13?(rnd()<.3?4:rnd()<.55?3:2):w>=6&&rnd()<.3?1+(rnd()*2|0):0];
   const o=side*(w/2+(w>=8?15:11)),bx=px+uz*o,bz=pz-ux*o,key=Math.round(bx/24)+','+Math.round(bz/24);
   if(used.has(key)||near(bx,bz)[0]<type.r+1)continue;used.add(key);put(type,bx,bz,ry)
@@ -214,7 +214,7 @@ const SCH=(()=>{
     part(.32,.035,.28,x,3.15,9.2,strip);
   }
 
- const sp=W(0,16);return{W,ry,door:W(0,8.5),spawn:[sp[0],sp[1],ry+Math.PI]}})();
+ const mid=W(0,16),seg=near(...mid)[1],sp=seg&&seg[4]>=19.5?W(3.6,16):mid;return{W,ry,door:W(0,8.5),spawn:[sp[0],sp[1],ry+Math.PI]}})();
 // ---- maktab ichi
 const IS=new THREE.Scene();IS.background=new THREE.Color(0xf3ead8);IS.add(new THREE.HemisphereLight(0xffffff,0x776655,1));
 const IC=new THREE.PerspectiveCamera(70,innerWidth/viewH(),.1,100),walls=[];
@@ -449,7 +449,7 @@ const solids=new Map();
 for(const c of lots.values())for(const [ty,list] of c){const q=ty.geo.parameters||{},isB=Array.isArray(ty.mat);if(!isB&&ty!==trunk&&ty!==pole)continue;
  for(const [px,pz,ry] of list){const o=isB?{px,pz,c:Math.cos(ry),s:Math.sin(ry),w:q.width/2,d:q.depth/2}:{px,pz,r:ty===trunk?.4:.2},k=Math.floor(px/40)+','+Math.floor(pz/40);solids.has(k)?solids.get(k).push(o):solids.set(k,[o])}}
 for(const [lx,lz,w,d] of[[0,0,11,7],[-6.5,9.8,4.5,.1],[6.5,9.8,4.5,.1]]){const [px,pz]=SCH.W(lx,lz),o={px,pz,c:Math.cos(SCH.ry),s:Math.sin(SCH.ry),w,d},k=Math.floor(px/40)+','+Math.floor(pz/40);solids.has(k)?solids.get(k).push(o):solids.set(k,[o])}
-function hit(px,pz,r){if(window.CITY?.blocked(px,pz,r)||window.STREET_WALLS?.blocked(px,pz,r)||window.YD_ARCH?.blocked(px,pz,r))return true;const cx=Math.floor(px/40),cz=Math.floor(pz/40);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of solids.get((cx+i)+','+(cz+j))||[]){const dx=px-o.px,dz=pz-o.pz;
+function hit(px,pz,r){if(window.CITY?.blocked(px,pz,r)||window.STREET_WALLS?.blocked(px,pz,r)||window.YD_ARCH?.blocked(px,pz,r)||window.YD_MEDIAN?.blocked(px,pz,r))return true;const cx=Math.floor(px/40),cz=Math.floor(pz/40);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of solids.get((cx+i)+','+(cz+j))||[]){const dx=px-o.px,dz=pz-o.pz;
  if(o.r){if(Math.hypot(dx,dz)<r+o.r)return true}else if(Math.abs(dx*o.c-dz*o.s)<o.w+r&&Math.abs(dx*o.s+dz*o.c)<o.d+r)return true}return false}
 const carHit=(px,pz,an)=>{const i=window.YD_CAR_INDEX||0,r=[.91,.86,.84][i],f=[1.46,1.37,1.32][i];return [f,0,-f].some(t=>hit(px+Math.sin(an)*t,pz+Math.cos(an)*t,r))};
 // ---- yo'l tarmog'i va eng qisqa yo'l (A*)
