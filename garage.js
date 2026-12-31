@@ -14,6 +14,7 @@ function load(i){
   new THREE.GLTFLoader().setMeshoptDecoder(globalThis.MeshoptDecoder).load('cars/'+file+'.glb?v=1',g=>{
    const body=new THREE.Group();body.add(g.scene);body.visible=false;
    body.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});const wheels=YDWheelRig(body,i);decorate(body,i);prepareLights(body);
+   if(window.YDFeedback)YDFeedback.prepare(body);
    cache[i]={body,wheels};resolve(cache[i]);
   },undefined,reject);
  });
@@ -36,7 +37,7 @@ function decorate(body,i){
   const hit=ray.intersectObject(body,true)[0];return hit?hit.point.z:side*2.32;
  }
  for(const side of [-1,1]){
-  const isNexia=i===2, y=isNexia&&side===-1?.80:.50,z=surface(y,side)+side*.012;
+  const isNexia=i===1, y=isNexia&&side===-1?.80:.50,z=surface(y,side)+side*.012;
   const frame=new THREE.Mesh(new THREE.BoxGeometry(.53,.135,.025),rim);frame.position.set(0,y,z);if(isNexia&&side===-1)frame.rotation.x=.28;body.add(frame);
   const plate=new THREE.Mesh(new THREE.BoxGeometry(.50,.112,.028),black);plate.position.set(0,y,z+side*.012);if(isNexia&&side===-1)plate.rotation.x=.28;body.add(plate);
  }
@@ -54,6 +55,14 @@ function decorate(body,i){
   if(P.length===30){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();body.add(new THREE.Mesh(g,red))}
  }
 }
+window.YDModels={create:async i=>{
+ if(!Number.isInteger(i)||i<0||i>=names.length)throw Error('Invalid vehicle');
+ const data=await load(i),group=new THREE.Group(),body=YDFeedback.cloneBody(data.body);body.visible=true;
+ body.position.set(0,0,0);body.rotation.set(0,0,0);group.add(body);
+ const wheels=data.wheels.map(w=>{const hub=w.hub.clone(true);hub.visible=true;hub.rotation.y=0;
+ const spin=hub.children[0];if(spin)spin.rotation.x=0;group.add(hub);return {hub,spin,front:w.front}});
+ return {group,body,wheels};
+}};
 function select(i){
  if(!Number.isInteger(i)||i<0||i>=names.length)return;
  if(!cache[i])return;
