@@ -58,6 +58,34 @@ walls.forEach((m,i)=>{m.emissive.set(0xffffff);m.emissiveMap=masks[i];m.emissive
  vec3 cell=floor(cityPos*vec3(.29,.32,.29));
  float litWindow=fract(sin(dot(cell,vec3(12.9898,78.233,37.719)))*43758.5453);
  totalEmissiveRadiance*=mix(.025,1.,step(.72,litWindow));`)};});
+
+  const candidates=city.buildings.map(b=>{
+    const [x,z]=center(b[4]);return {b,x,z,d:Math.hypot(x+1313,z-1704)};
+  }).filter(q=>q.b[1]!==0&&q.b[0]>=7&&q.d>75&&q.d<850).sort((a,b)=>a.d-b.d);
+  const modernSet=new Set(),sites=[];
+  for(const q of candidates){if(sites.every(p=>Math.hypot(p.x-q.x,p.z-q.z)>45)){
+    modernSet.add(q.b);sites.push(q);if(sites.length===2)break;
+  }}
+  const modernMap=texture(canvas(256,256,g=>{
+    g.fillStyle='#bfc4c5';g.fillRect(0,0,256,256);
+    g.fillStyle='#858e91';g.fillRect(0,232,256,8);
+    g.fillStyle='#e1e3e0';g.fillRect(0,225,256,5);
+    g.fillStyle='#555f65';g.fillRect(14,19,228,199);
+    const q=g.createLinearGradient(0,25,230,215);
+    q.addColorStop(0,'#7698ab');q.addColorStop(.48,'#3d5666');q.addColorStop(1,'#293c49');
+    g.fillStyle=q;g.fillRect(20,25,216,186);
+    g.fillStyle='#a5b1b7';g.fillRect(92,25,4,186);g.fillRect(170,25,4,186);
+    g.fillStyle='rgba(202,222,233,.25)';g.fillRect(20,32,216,3);
+    g.fillStyle='#d1d4d2';g.fillRect(9,0,5,225);g.fillRect(242,0,5,225);
+  }));
+  const modernEmit=texture(canvas(256,256,g=>{
+    g.fillStyle='#000';g.fillRect(0,0,256,256);
+    g.fillStyle='#e8b77d';g.fillRect(21,27,69,182);g.fillRect(98,27,70,182);
+  }));
+  const modernWall=new THREE.MeshStandardMaterial({map:modernMap,emissiveMap:modernEmit,
+    emissive:0xffffff,emissiveIntensity:0,vertexColors:true,roughness:.34,metalness:.20,side:THREE.DoubleSide});
+  walls.push(modernWall);
+
 window.CITY_LIGHTS=walls;
 const roof=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,side:THREE.DoubleSide});
 const roofTiles=new THREE.MeshStandardMaterial({map:new THREE.TextureLoader().load('scene/clay_roof_tiles.jpg',t=>{t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping}),vertexColors:true,roughness:.88,side:THREE.DoubleSide});
@@ -76,21 +104,34 @@ function tri(b,a,c,d,uv,col){b.p.push(...a,...c,...d);b.uv.push(...uv);for(let i
 function quad(b,a,c,d,e,u,v,col,uv=[0,0,u,0,u,v,0,v]){tri(b,a,c,d,[...uv.slice(0,4),...uv.slice(4,6)],col);tri(b,a,d,e,[...uv.slice(0,2),...uv.slice(4,8)],col)}
 function mesh(b,mat,g){if(!b.p.length)return;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));geo.computeVertexNormals();geo.computeBoundingSphere();if(window.YDVisual)YDVisual.apply(mat,geo);const m=new THREE.Mesh(geo,mat);m.receiveShadow=true;m.castShadow=walls.includes(mat)||mat===roof||mat===roofTiles;g.add(m)}
 function flat(b,a,y,col,scale=5){const v=a.map(p=>new THREE.Vector2(...p));for(const t of THREE.ShapeUtils.triangulateShape(v,[])){const p=t.map(i=>[a[i][0],y,a[i][1]]),uv=t.flatMap(i=>[a[i][0]/scale,a[i][1]/scale]);tri(b,...p,uv,col)}}
-function build(t){const g=new THREE.Group(),w=[batch(),batch(),batch()],r=batch(),rt=batch(),s=batch(),l=[batch(),batch(),batch()],white=new THREE.Color(0xffffff);
- for(const [rawH,k,c,name,a] of t.b){
-  const h=k===0?Math.max(rawH,4.15):rawH;
-  const color=srgb(colors[c]),rc=srgb(roofs[c%roofs.length]),floors=Math.max(1,Math.round(rawH/3.1)),fh=h/floors;
+function build(t){const g=new THREE.Group(),w=[batch(),batch(),batch(),batch()],r=batch(),rt=batch(),s=batch(),l=[batch(),batch(),batch()],white=new THREE.Color(0xffffff);
+ for(const entry of t.b){
+  const [rawH,k,c,name,a]=entry,modern=modernSet.has(entry);
+  const h=k===0?Math.max(rawH*1.10,4.6):rawH;
+  const color=srgb(modern?0xe6e8e8:colors[c]),rc=srgb(roofs[c%roofs.length]),floors=Math.max(1,Math.round(rawH/3.1)),fh=h/floors;
   let face=0,score=Infinity;const winding=a.reduce((v,p,i)=>{const q=a[(i+1)%a.length];return v+p[0]*q[1]-q[0]*p[1]},0)>0?1:-1;
   for(let i=0;i<a.length;i++){const p=a[i],q=a[(i+1)%a.length],x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,d=near(x,z)[0];if(d<score){score=d;face=i}}
   for(let i=0;i<a.length;i++){const p=a[i],q=a[(i+1)%a.length],len=Math.hypot(q[0]-p[0],q[1]-p[1]);if(len<.1)continue;
    const bays=Math.max(1,Math.round(len/3.2));
-   for(let f=0;f<floors;f++){const y=f*fh+.05,Y=(f+1)*fh+.05,kind=k===2&&f===0?2:k===0?0:1;
+   for(let f=0;f<floors;f++){const y=f*fh+.05,Y=(f+1)*fh+.05,kind=modern?3:k===2&&f===0?2:k===0?(Math.abs(Math.floor(a[0][0]*7+a[0][1]*3))%5<3?1:0):1;
     quad(w[kind],[p[0],y,p[1]],[q[0],y,q[1]],[q[0],Y,q[1]],[p[0],Y,p[1]],bays,1,color)}
    if(i===face&&name&&len>2.4&&labelId.get(name)<512){const id=labelId.get(name),row=Math.floor(id/8),cx=id%8,dx=q[0]-p[0],dz=q[1]-p[1],nx=dz/len*.06*winding,nz=-dx/len*.06*winding;
     const A=[p[0]+dx*.08+nx,p[1]+dz*.08+nz],B=[q[0]-dx*.08+nx,q[1]-dz*.08+nz],y=Math.min(h-.65,2.55),Y=y+.55,u=cx/8,U=(cx+1)/8,v=1-(row+1)/64,V=1-row/64;
     quad(s,[A[0],y,A[1]],[B[0],y,B[1]],[B[0],Y,B[1]],[A[0],Y,A[1]],1,1,white,winding>0?[U,v,u,v,u,V,U,V]:[u,v,U,v,U,V,u,V])}
   }
-  if(k===0&&a.length===4&&h<6.5){
+  
+  if(modern){
+    const p=a[face],q=a[(face+1)%a.length],dx=q[0]-p[0],dz=q[1]-p[1],len=Math.hypot(dx,dz)||1;
+    const nx=dz/len*winding,nz=-dx/len*winding,trim=srgb(0x9da5a8);
+    for(let f=1;f<=floors;f++){
+      const y=f*fh+.05,A=[p[0],y,p[1]],B=[q[0],y,q[1]];
+      const C=[q[0]+nx*.38,y,q[1]+nz*.38],D=[p[0]+nx*.38,y,p[1]+nz*.38];
+      quad(r,A,B,C,D,len/3,1,trim);
+      quad(r,D,C,[C[0],y-.13,C[2]],[D[0],y-.13,D[2]],len/3,1,trim);
+    }
+  }
+
+  if(!modern&&k===0&&a.length===4&&h<6.5){
    let j=0;for(let i=1;i<4;i++)if(Math.hypot(a[(i+1)%4][0]-a[i][0],a[(i+1)%4][1]-a[i][1])>Math.hypot(a[(j+1)%4][0]-a[j][0],a[(j+1)%4][1]-a[j][1]))j=i;
    const p=[0,1,2,3].map(i=>a[(i+j)%4]),mid=(u,v,f)=>[u[0]*(1-f)+v[0]*f,u[1]*(1-f)+v[1]*f],A=mid(p[0],p[3],.5),B=mid(p[1],p[2],.5),aa=mid(A,B,.23),bb=mid(A,B,.77),H=h+Math.min(2.1,Math.hypot(p[0][0]-p[3][0],p[0][1]-p[3][1])*.19);
    const ctr=center(p),P=p.map(v=>[ctr[0]+(v[0]-ctr[0])*1.035,h+.05,ctr[1]+(v[1]-ctr[1])*1.035]),A3=[aa[0],H,aa[1]],B3=[bb[0],H,bb[1]];
