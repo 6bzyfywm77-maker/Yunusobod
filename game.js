@@ -357,7 +357,7 @@ S.traverse(o=>{if(!o.isMesh)return;
  if(col){const k=new THREE.Color();for(let i=0;i<col.count;i++){k.setRGB(col.getX(i),col.getY(i),col.getZ(i)).convertSRGBToLinear();col.setXYZ(i,k.r,k.g,k.b)}col.needsUpdate=true;o.material=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.55,roughness:.22,envMapIntensity:1.3,side:THREE.DoubleSide})}
  [].concat(o.material).forEach(real)});
 dome.material.toneMapped=false;
-new THREE.TextureLoader().load(GAME_DATA.tex0,t=>{t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;const p=new THREE.PMREMGenerator(R);S.environment=p.fromEquirectangular(t).texture;p.dispose()});
+// The procedural HDR environment is installed by visual-effects.js.
 let tod=13,rain=false;
 const rp=new Float32Array(9000);for(let i=0;i<rp.length;i+=6){const a=Math.random()*60-30,y=Math.random()*25,b=Math.random()*60-30;rp.set([a,y,b,a,y+.7,b],i)}
 const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));
@@ -369,7 +369,7 @@ function fx(d){tod=(tod+d*(keys.KeyT?3:1/90))%24;
  S.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.16+.46*day});
  R.toneMappingExposure=.76+.23*day*(rain?.8:1);if(window.SCENE_STARS)SCENE_STARS.material.opacity=Math.max(0,1-day*2)*.8;
  S.fog.color.copy(nightFog).lerp(dayFog,day).lerp(dusk,set*.5).multiplyScalar(wet+.2*(1-day));S.fog.far=rain?270:320;
- dome.material.color.setRGB(1,1,1).multiplyScalar(.08+.92*day*wet).lerp(dusk,set*.15);
+ dome.material.color.setRGB(wet,wet,wet);
  const dark=day<.5||rain;headM.emissiveIntensity=dark?2:.15;lamp.mat.color.setHex(dark?0xfff3c4:0x8a8a80);
  const brake=keys.Space||keys.KeyS||keys.ArrowDown,turn=Math.abs(keys.ax||0)>.3?Math.sign(keys.ax):(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0);
  for(const c of cars){const u=c.userData,dx=c.position.x-u.prev.x,dz=c.position.z-u.prev.z,f=dx*Math.sin(c.rotation.y)+dz*Math.cos(c.rotation.y);u.prev.copy(c.position);
@@ -562,7 +562,7 @@ const cfg={res:0,cam:1,sens:1,ps:1,hd:1,snd:1,map:1,pn:1,nm:1,rg:1,ao:1,sky:1,sh
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('yd-set')||'{}'))}catch(e){}
 const phone=matchMedia('(pointer:coarse)').matches;if(cfg.v!==2){cfg.v=2;cfg.sens=1;cfg.q=phone?0:1}
 cfg.sens=1.3;cfg.q=1;cfg.cam=1;cfg.hd=1; // yuqori grafika, adaptiv FPS nazorati
-function quality(){Object.assign(cfg,{ps:1,pn:1,nm:1,rg:1,ao:1,sky:1,pt:1,sss:1,cg:1},{hd:cfg.q?1:0,sh:phone?0:1,pr:0,vl:0,mb:0})}
+function quality(){Object.assign(cfg,{ps:1,pn:1,nm:1,rg:1,ao:1,sky:1,pt:1,sss:1,cg:1},{hd:cfg.q?1:0,sh:1,pr:0,vl:1,mb:0})}
 quality();
 
 const grade=R.domElement.style.filter,stash=new Map();let shNow=null;
@@ -655,10 +655,10 @@ function autoQuality(dt){if(!on||document.hidden||dt>.5)return;slowT+=dt;slowN++
   roadNoise.gain.setTargetAtTime(on&&!foot?Math.min(.18,Math.abs(v)/220):0,t,.12);
  }
  // jonli aks: har 3-kadrda mashina atrofidagi muhit suratga olinadi
- if(!foot&&(cfg.q?frameN++%((TOUCH?45:12)*(window.LOAD?2:1))===0:frameN++===0)){me.visible=false;mirror.visible=false;cubeCam.position.set(me.position.x,1.6,me.position.z);cubeCam.update(R,S);me.visible=true}
+ if(!foot && now>=frameN && cfg.sky){frameN=now+(TOUCH||window.LOAD?6000:3000);me.visible=false;mirror.visible=false;cubeCam.position.set(me.position.x,1.6,me.position.z);cubeCam.update(R,S);me.visible=true}
  winter(night,d,tx,tz);
  fxFrame();
+ if(window.YDVisual)YDVisual.tick(tod,rain,C.position.x,C.position.z,now,!!cfg.pt);
  R.render(S,C);
  motionBlur(foot?0:.07*Math.max(0,Math.min(1,(Math.abs(v)-10)/32))*(boost?1.5:1));
 })(last);
-

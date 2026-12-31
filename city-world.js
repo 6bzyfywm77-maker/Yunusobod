@@ -74,7 +74,7 @@ const srgb=n=>new THREE.Color(n).convertSRGBToLinear();
 function batch(){return {p:[],uv:[],c:[]}}
 function tri(b,a,c,d,uv,col){b.p.push(...a,...c,...d);b.uv.push(...uv);for(let i=0;i<3;i++)b.c.push(col.r,col.g,col.b)}
 function quad(b,a,c,d,e,u,v,col,uv=[0,0,u,0,u,v,0,v]){tri(b,a,c,d,[...uv.slice(0,4),...uv.slice(4,6)],col);tri(b,a,d,e,[...uv.slice(0,2),...uv.slice(4,8)],col)}
-function mesh(b,mat,g){if(!b.p.length)return;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));geo.computeVertexNormals();geo.computeBoundingSphere();const m=new THREE.Mesh(geo,mat);m.receiveShadow=true;m.castShadow=walls.includes(mat)||mat===roof||mat===roofTiles;g.add(m)}
+function mesh(b,mat,g){if(!b.p.length)return;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));geo.computeVertexNormals();geo.computeBoundingSphere();if(window.YDVisual)YDVisual.apply(mat,geo);const m=new THREE.Mesh(geo,mat);m.receiveShadow=true;m.castShadow=walls.includes(mat)||mat===roof||mat===roofTiles;g.add(m)}
 function flat(b,a,y,col,scale=5){const v=a.map(p=>new THREE.Vector2(...p));for(const t of THREE.ShapeUtils.triangulateShape(v,[])){const p=t.map(i=>[a[i][0],y,a[i][1]]),uv=t.flatMap(i=>[a[i][0]/scale,a[i][1]/scale]);tri(b,...p,uv,col)}}
 function build(t){const g=new THREE.Group(),w=[batch(),batch(),batch()],r=batch(),rt=batch(),s=batch(),l=[batch(),batch(),batch()],white=new THREE.Color(0xffffff);
  for(const [rawH,k,c,name,a] of t.b){
@@ -109,4 +109,3 @@ function stream(){requestAnimationFrame(stream);const x=C.position.x,z=C.positio
 }
 requestAnimationFrame(stream);
 })();
-

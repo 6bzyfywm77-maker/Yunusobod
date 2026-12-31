@@ -53,7 +53,7 @@ function box(b,A,B,n,y,Y,th,col,scale=3){const dx=B[0]-A[0],dz=B[1]-A[1],len=Mat
  quad(b,a,c,cc,aa,col,len/scale,(Y-y)/scale);quad(b,d,e,ee,dd,col,len/scale,(Y-y)/scale);
  quad(b,c,d,dd,cc,col,th/scale,(Y-y)/scale);quad(b,e,a,aa,ee,col,th/scale,(Y-y)/scale);
  quad(b,aa,cc,dd,ee,col,len/scale,th/scale);quad(b,e,d,c,a,col,len/scale,th/scale)}
-function make(b,mat,g){if(!b.p.length)return;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;g.add(m)}
+function make(b,mat,g){if(!b.p.length)return;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));geo.computeVertexNormals();if(window.YDVisual)YDVisual.apply(mat,geo);const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;g.add(m)}
 function build(t){const g=new THREE.Group(),w=batch(),b=batch(),cap=batch(),gate=batch(),shrubs=[];
  for(const q of t.w){const {a,A,nx,nz,h}=q,B=q.b,n=[nx,nz],dx=B[0]-a[0],dz=B[1]-a[1],len=Math.hypot(dx,dz),at=f=>[a[0]+dx*f,a[1]+dz*f],gc=q.gate,half=Math.min(1.5/len,.23),L=gc-half,R=gc+half,col=color(palette[q.c]),base=color(0xab9478),capa=color(0x9d805d);
   for(const [f,F] of [[0,L],[R,1]]){box(b,at(f),at(F),n,.015,.34,.32,base,2);

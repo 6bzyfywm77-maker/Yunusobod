@@ -1,6 +1,6 @@
 // ---- tezlik: hududlarni oqim bilan ulash, soya siyrakroq, avtomatik FPS
 (()=>{
-sun.shadow.mapSize.set(1024,1024);R.shadowMap.autoUpdate=false;
+sun.shadow.mapSize.set(TOUCH?512:1024,TOUCH?512:1024);R.shadowMap.autoUpdate=false;
 // qimirlamaydigan obyektlar matritsasi qayta hisoblanmaydi
 for(const [g] of chunks){g.updateMatrix();g.matrixAutoUpdate=false;for(const m of g.children){m.updateMatrix();m.matrixAutoUpdate=false}}
 window.STREAM=true;window.LOAD=0;
