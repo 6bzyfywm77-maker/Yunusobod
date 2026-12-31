@@ -8,14 +8,15 @@ const profiles=[
 ];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const approach=(v,t,rate,dt)=>v+(t-v)*(-Math.expm1(-rate*dt));
-function reset(s){Object.assign(s,{gear:1,rpm:850,shift:0,delta:0,lat:0,yaw:0,accel:0,sideAccel:0,pitch:0,roll:0,heave:0,pitchRate:0,rollRate:0,heaveRate:0,reverse:false,travel:0});}
+function reset(s){Object.assign(s,{gear:1,rpm:850,shift:0,delta:0,lat:0,yaw:0,accel:0,sideAccel:0,pitch:0,roll:0,heave:0,pitchRate:0,rollRate:0,heaveRate:0,reverse:false,reverseHold:0,travel:0});}
 function spring(x,v,target,k,c,dt){v+=(k*(target-x)-c*v)*dt;return [x+v*dt,v]}
 function advance(s,u,input,dt,index=0){
  const p=profiles[index]||profiles[0],g=9.81,L=p.lf+p.lr,mu=input.wet?.58:.92;
  const gas=clamp(input.gas||0,-1,1),turn=clamp(input.turn||0,-1,1),hand=!!input.hand;
- const speed=Math.abs(u),sign=Math.sign(u),braking=gas*sign<0&&speed>.25;
- if(speed<.25&&gas!==0)s.reverse=gas<0;
- if(speed>.6)s.reverse=u<0;
+ const speed=Math.abs(u),sign=Math.sign(u),braking=gas*sign<0&&speed>.03;
+ if(speed>.03)s.reverse=u<0;
+ if(speed<=.03){const want=gas<0;if(!gas||want===s.reverse)s.reverseHold=0;
+ else if((s.reverseHold=(s.reverseHold||0)+dt)>.35){s.reverse=want;s.reverseHold=0;}}
  s.shift=Math.max(0,s.shift-dt);let gear=clamp(s.gear||1,1,p.gears.length);
  const ratio=p.gears[gear-1]*p.final;
  const wheelRpm=speed/(2*Math.PI*p.radius)*60;
@@ -30,15 +31,15 @@ function advance(s,u,input,dt,index=0){
  // Steering rack rate and speed-sensitive steering assistance.
  const maxSteer=(.62*.85*.80)/(1+speed*speed/220),target=turn*maxSteer;
  s.delta=approach(s.delta,target,9,dt);
- const driven=!braking&&Math.abs(gas)>0&&(speed<.25||gas*sign>0);
+ const driven=!braking&&Math.abs(gas)>0&&(speed<=.03?(gas<0)===s.reverse:gas*sign>0);
  const direction=s.reverse?-1:1;
  const curve=clamp(1-.32*Math.pow((s.rpm-3300)/3600,2),.45,1);
  let force=driven&&!s.shift?Math.min(p.torque*curve*(s.reverse?3.3:p.gears[gear-1])*p.final*.88/p.radius,p.power/Math.max(speed,1))*Math.abs(gas)*(input.boost?1.18:1)*direction:0;
  if(speed>p.max&&Math.sign(force)===sign)force=0;
  const drag=.5*1.225*.65*speed*speed,roll=p.mass*g*.012;
  const resistance=speed>.03?(drag+roll)*sign:0;
- const brakeForce=braking?mu*p.mass*g*.88:0;
- const handForce=hand?Math.min(p.mass*g*.36,speed*p.mass/dt):0;
+ const brakeForce=braking?mu*p.mass*g*.96:0;
+ const handForce=hand?Math.min(p.mass*g*.46,speed*p.mass/dt):0;
  const desired=force-resistance-(brakeForce+handForce)*sign;
  const transfer=clamp((s.accel||0)*p.mass*p.height/L,-p.mass*g*.22,p.mass*g*.22);
  const frontLoad=p.mass*g*p.lr/L-transfer,rearLoad=p.mass*g*p.lf/L+transfer;
