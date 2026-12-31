@@ -82,6 +82,7 @@
   }
   S.add(g);groups.push([g,t.x,t.z]);
  }
+ window.YD_STATIC_STREETS=groups.map(([g])=>g);
  function stream(){requestAnimationFrame(stream);const x=C.position.x,z=C.position.z;
   for(const [g,X,Z] of groups)g.visible=Math.hypot(x-X,z-Z)<340;
  }

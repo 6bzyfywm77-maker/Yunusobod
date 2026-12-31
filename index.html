@@ -17,7 +17,7 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 // O'yin burilgan .shell ichidagi iframe'da ochiladi: barcha tugma, barmoq va o'lchamlar yotiq holatga mos bo'ladi
 (()=>{const shell=document.querySelector('.shell'),home=document.getElementById('home'),loading=document.getElementById('loading');let frame=null;
 const close=()=>{if(frame){frame.remove();frame=null}loading.hidden=true;home.hidden=false};
-const open=mode=>{if(frame)return;loading.hidden=false;frame=document.createElement('iframe');frame.title='Yunusobod Drive';frame.allow='fullscreen; microphone; autoplay';frame.allowFullscreen=true;frame.src='game.html?v=38&open='+mode;
+const open=mode=>{if(frame)return;loading.hidden=false;frame=document.createElement('iframe');frame.title='Yunusobod Drive';frame.allow='fullscreen; microphone; autoplay';frame.allowFullscreen=true;frame.src='game.html?v=39&open='+mode;
  frame.onload=()=>{loading.hidden=true;home.hidden=true;frame.contentWindow.focus()};shell.insertBefore(frame,loading)};
 // telefonning "orqaga" tugmasi menyuga qaytaradi
 const start=mode=>{if(frame)return;history.pushState({game:1},'');open(mode)};

@@ -695,6 +695,8 @@ function autoQuality(dt){if(!on||document.hidden||dt>.5)return;slowT+=dt;slowN++
  YDFeedback.update(d,{x,z,a,speed:v,decel:car_.accel*Math.sign(v),slip:car_.lat,hand:!!keys.Space,wet:rain,active:on&&!foot&&!inside,sound:!!cfg.snd,track:p.track,rear:p.lr});}
  fxFrame();
  if(window.YDVisual)YDVisual.tick(tod,rain,C.position.x,C.position.z,now,!!cfg.pt);
+ if(window.YDInstanceCull)YDInstanceCull.update();
+ if(window.YDPedBatch)YDPedBatch.update();
  R.render(S,C);
  motionBlur(foot?0:.07*Math.max(0,Math.min(1,(Math.abs(v)-10)/32))*(boost?1.5:1));
 })(last);
